@@ -1,0 +1,1 @@
+PDF.js pdfjs-dist 5.6.205, legacy minified browser distribution; Apache-2.0. Unmodified. Fonts/CMaps/WASM include their distributed notices.
