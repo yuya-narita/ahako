@@ -1,6 +1,6 @@
 // IndexedDB serializes read/write transactions across tabs. One atomic record.
-import {empty,validate} from './model.mjs?v=0303';
-import {upgrade,verifyCovers} from './draft-meta.mjs';
+import {empty,validate} from './model.mjs?v=0304';
+import {upgrade,verifyCovers} from './draft-meta.mjs?v=0304';
 const DB='ahako-publisher-drafts-v1',KEY='catalog';
 export async function openStore(){
  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('records');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('別のタブを閉じてください'))});
