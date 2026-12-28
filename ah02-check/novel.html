@@ -1,0 +1,1031 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱｜Novel Player</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#e9ebe5;color:#29342d;font:15px/1.5 system-ui,sans-serif}body{min-height:100dvh}button,input,select{font:inherit;color:inherit}button,select{border:1px solid #b9c6ba;border-radius:8px;background:#fff;padding:8px 12px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #467a5d;outline-offset:2px}button.active{background:#285744;border-color:#285744;color:#fff}.app{height:100dvh;min-height:350px;display:flex;flex-direction:column;max-width:1160px;margin:auto;padding:0 18px}header{display:flex;align-items:center;gap:8px;padding:12px 0;flex-wrap:wrap}.brand{font-weight:750;font-size:18px;margin-right:8px}.spacer{flex:1}.toolbar{display:flex;gap:5px;align-items:center}.book-title{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:center;color:#465449}.status{color:#8b382c;font-size:13px;margin:0 0 6px;white-space:pre-wrap}.stage{min-height:0;flex:1;display:flex;justify-content:center;align-items:stretch;padding:0 0 6px}.paper{width:min(100%,880px);min-width:0;background:#fcfaf1;box-shadow:0 3px 18px #25312d13;border:1px solid #deded0;border-radius:7px;display:flex;flex-direction:column;min-height:0;padding:clamp(16px,4vw,46px) clamp(16px,5vw,58px)}.paper[data-mode=vertical]{width:min(100%,1020px)}.pagebody{width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-size:clamp(16px,2.1vw,20px);line-height:1.95;color:#222820;font-feature-settings:"palt" 0;white-space:pre-wrap;overflow-wrap:anywhere;line-break:strict;word-break:normal;position:relative}.pagebody.vertical{writing-mode:vertical-rl;text-orientation:mixed}.pagebody.horizontal{writing-mode:horizontal-tb}.pagebody p,.pagebody blockquote,.pagebody pre,.pagebody h1,.pagebody h2,.pagebody h3,.pagebody h4,.pagebody h5,.pagebody h6{margin:0;margin-block-end:.35em;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}.pagebody h1,.pagebody h2{font-size:1.25em;font-weight:700;margin-block-end:.6em}.pagebody h3,.pagebody h4,.pagebody h5,.pagebody h6{font-size:1.1em}.pagebody blockquote{border-inline-start:2px solid #aeb5a6;padding-inline-start:.5em}.pagebody pre{font:inherit;background:#f0efe7;white-space:pre-wrap}.pagebody ruby{ruby-position:over}.pagebody rt{font-size:.48em;font-weight:normal}.pagebody .blank{min-block-size:1em;margin-block-end:0}.pagebody .separator{border:0;border-block-start:1px solid #a4aca1;margin:0;margin-block:1em;inline-size:70%}.pagebody .list-marker{color:#5f6e60}.pagebody .link-ref{text-decoration:underline dotted}.pagebody.overflow{overflow:auto}.intro{display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;text-align:center;height:100%;font-family:system-ui,sans-serif;color:#68756c;font-size:15px}.intro strong{font-size:23px;color:#285744}.imgpage{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;writing-mode:horizontal-tb;font:14px system-ui,sans-serif;color:#68756c;overflow:hidden}.imgpage img{max-width:100%;max-height:calc(100% - 32px);object-fit:contain;min-height:0}.image-caption{max-width:100%;max-height:40px;overflow:auto;overflow-wrap:anywhere}.image-placeholder{padding:22px;border:1px dashed #adb8ae;border-radius:8px;max-width:100%;overflow-wrap:anywhere}.nav{padding:10px 0 max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.turn{min-width:100px}.location{flex:1;min-width:0;text-align:center;font-size:12px;color:#68756c}.progress-row{display:flex;gap:12px;align-items:center}.progress-row input{flex:1;min-width:0;accent-color:#285744;width:100%}.progress-row select{max-width:45%;min-width:0;font-size:13px;padding:5px 8px}.meta{font-size:12px;color:#68756c}#file{display:none} [hidden]{display:none!important}
+@media(max-width:600px){.app{padding:0 8px}.brand{font-size:15px;margin-right:0}.book-title{order:5;width:100%;flex-basis:100%;text-align:left;font-size:13px}header{gap:6px;padding:8px 0}.toolbar button,#open{font-size:13px;padding:7px 9px}.paper{padding:18px 15px}.pagebody{font-size:17px;line-height:1.85}.nav{padding-top:5px}.turn{min-width:88px;font-size:13px}.progress-row select{max-width:48%}.location{font-size:11px}}
+
+/* AH-02-04: independent reading settings; viewport remains the scrollport. */
+.app{--font:18px;--margin:24px;--leading:1.85;--blank:1;--paper:#fcfaf1;--ink:#222820;--surround:#e9ebe5;--rule:#deded0;--code:#f0efe7}
+.app[data-theme=white]{--paper:#fff;--ink:#222;--surround:#ededed;--rule:#ddd;--code:#f3f3f3}
+.app[data-theme=sepia]{--paper:#eee2c5;--ink:#443720;--surround:#e0d5bb;--rule:#d4c2a0;--code:#e5d7b7}
+.app[data-theme=dark]{--paper:#242729;--ink:#ece8df;--surround:#191c1d;--rule:#414648;--code:#313638}
+body{background:var(--surround,#e9ebe5)}.paper{background:var(--paper);border-color:var(--rule);padding:var(--margin);color:var(--ink);max-height:100%}.pagebody{font-size:var(--font);line-height:var(--leading);color:var(--ink)}
+.pagebody pre{background:var(--code)}.pagebody .blank{min-block-size:calc(var(--blank)*1em);font-size:calc(var(--blank)*1em);line-height:1}.pagebody .blank:not(:empty){white-space:pre}
+.pagebody.continuous{overscroll-behavior:contain;scrollbar-width:thin;scroll-behavior:auto;overflow-anchor:none}
+.pagebody.continuous.horizontal{overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom}.pagebody.continuous.vertical{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pinch-zoom}
+.pagebody.continuous .scroll-image{display:flex;align-items:center;justify-content:center;flex-direction:column;writing-mode:horizontal-tb;overflow:hidden;gap:6px;margin-block-end:.4em;color:var(--ink)}
+.pagebody.continuous.horizontal .scroll-image{width:100%;max-height:80%}.pagebody.continuous.vertical .scroll-image{width:min(75vw,430px);height:100%;max-height:100%}.scroll-image img{max-width:100%;max-height:calc(100% - 32px);object-fit:contain;min-height:0}
+.read-controls{display:flex;gap:5px;align-items:center}.read-controls button{font-size:13px;padding:7px 10px}.preferences{background:#fff;border:1px solid #cbd4cc;border-radius:9px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;max-height:40vh;overflow:auto}.pref{display:flex;flex-direction:column;gap:3px;min-width:0}.pref label{font-size:12px;color:#465449;display:flex;justify-content:space-between;gap:5px}.pref input{width:100%;accent-color:#285744}.pref select{padding:5px;min-width:0;font-size:13px}.pref-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pref-actions button{font-size:12px;padding:6px 9px}.resume{font-size:11px;text-align:center;color:#68756c}.navrow.scroll{justify-content:center}.navrow.scroll .turn[hidden]{display:none}
+@media(max-width:600px){.preferences{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px 9px}.read-controls button{font-size:12px;padding:6px 8px}.paper{padding:min(var(--margin),12vw)}.pagebody{font-size:var(--font);line-height:var(--leading)}.app{min-height:260px}.resume{font-size:10px}}
+.app[data-theme=dark] .brand,.app[data-theme=dark] .book-title,.app[data-theme=dark] .location,.app[data-theme=dark] .resume,.app[data-theme=dark] .nav .meta{color:#e9e6de}.app[data-theme=dark] .status{color:#ffcfb9}.scroll-image img,.imgpage img{width:auto;height:auto}
+
+/* AH-02-05: compact navigational sheet and image viewer. */
+.pagebody rt{font-size:var(--ruby-size,.48em)}.app[data-ruby=off] .pagebody rt{display:none}.app[data-caption=off] .image-caption{display:none}
+.navtools{display:flex;gap:5px;flex-shrink:0}.navtools button{font-size:13px;padding:6px 9px}.navsheet{background:#fff;border:1px solid #cbd4cc;border-radius:9px;margin-bottom:6px;padding:9px 11px;height:min(38dvh,300px);max-height:38dvh;overflow:auto;min-height:0;flex-shrink:0}.navhead{display:flex;gap:6px;align-items:center}.navhead button{font-size:13px;padding:6px 10px}.navhead .close{margin-left:auto}.navpanel{margin-top:8px}.navpanel input{min-width:0;border:1px solid #b9c6ba;border-radius:7px;padding:7px;width:100%;background:#fff}.navlist{display:flex;flex-direction:column;gap:4px;margin-top:6px}.naventry{display:flex;gap:6px;align-items:center}.naventry button:first-child{flex:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:500;font-size:13px}.naventry .small{padding:5px 7px;font-size:12px;flex-shrink:0}.navpager{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px;font-size:12px}.navpager button{font-size:12px;padding:4px 8px}.navmessage{font-size:12px;color:#59675d;margin:4px 0}.bookmark-form{display:flex;gap:6px}.bookmark-form input{flex:1}.bookmark-form button{white-space:nowrap}
+.image-open{padding:0;display:flex;flex:0 1 auto;min-height:0;max-height:100%;max-width:100%;justify-content:center;align-items:center;border:0;border-radius:3px;background:transparent;cursor:zoom-in}.image-open img{display:block;max-width:100%;max-height:100%;object-fit:contain}.image-caption{flex-shrink:0}
+#imageViewer{width:min(94vw,1000px);height:min(90dvh,850px);max-width:94vw;max-height:90dvh;margin:auto;padding:10px;border:1px solid #aab5ac;border-radius:10px;background:#fff;color:#29342d;overflow:hidden}#imageViewer[open]{display:flex;flex-direction:column;gap:8px}#imageViewer::backdrop{background:#141a17cc}.viewerbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.viewerbar button{padding:7px 10px}.viewerbar #imageClose{margin-left:auto}.imageviewport{flex:1;overflow:auto;min-height:0;min-width:0;background:#f0f0eb;border-radius:5px;touch-action:pan-x pan-y pinch-zoom}.imageviewport img{display:block;margin:auto;max-width:none;max-height:none;object-fit:contain}.viewertext{font-size:13px;overflow:auto;max-height:65px;overflow-wrap:anywhere}
+@media(max-width:600px){.navtools button{font-size:12px;padding:5px 7px}.navsheet{max-height:38dvh;padding:7px}.naventry .small{font-size:11px}.viewerbar button{font-size:13px}}
+</style></head><body><main class="app" id="app" data-theme="paper">
+<header><a style="color:#285744;font-size:12px" href="index.html">実機確認</a><a style="color:#285744;font-size:12px" href="manga.html">漫画Player</a><a style="color:#285744;font-size:12px" href="volume-maker.html">巻を作る</a><span class="brand">あ箱｜Novel Player</span><button id="open">原稿を開く</button><input id="file" type="file" accept=".ahvol,.json,.txt,.docx,.md,.markdown,.epub"><span id="title" class="book-title"></span><span class="spacer"></span><div class="toolbar"><button id="vertical" class="active" aria-pressed="true">縦書き</button><button id="horizontal" aria-pressed="false">横書き</button></div><div class="read-controls"><button id="scrollMode" class="active" aria-pressed="true">スクロール</button><button id="pageMode" aria-pressed="false">ページ</button><button id="prefsToggle" aria-expanded="false">表示設定</button></div></header>
+<section id="prefs" class="preferences" hidden aria-label="読書設定">
+<div class="pref"><label for="font">文字サイズ <output id="fontOut"></output></label><input id="font" type="range" min="12" max="32" step="1"></div>
+<div class="pref"><label for="margin">余白 <output id="marginOut"></output></label><input id="margin" type="range" min="8" max="64" step="2"></div>
+<div class="pref"><label for="line">行間 <output id="lineOut"></output></label><input id="line" type="range" min="1.2" max="2.6" step=".05"></div>
+<div class="pref"><label for="theme">背景</label><select id="theme"><option value="paper">標準（紙色）</option><option value="white">白</option><option value="sepia">セピア</option><option value="dark">ダーク</option></select></div>
+<div class="pref"><label for="blank">原稿の空行の幅</label><select id="blank"><option value="1">通常</option><option value="0.65">やや狭い</option><option value="0.35">狭い</option></select></div>
+<div class="pref"><label for="rubySetting">ルビ</label><select id="rubySetting"><option value="normal">標準</option><option value="large">大きめ</option><option value="off">非表示</option></select></div>
+<div class="pref"><label for="captionSetting">挿絵の説明</label><select id="captionSetting"><option value="on">表示</option><option value="off">非表示</option></select></div>
+<div class="pref-actions"><button id="resetPrefs">初期設定</button><button id="closePrefs">閉じる</button></div></section>
+<div id="volumeNav" hidden style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><label for="volumePart">収録区間</label><select id="volumePart" style="flex:1;min-width:0;max-width:100%"></select></div><div id="status" class="status" role="status" aria-live="polite" hidden></div>
+<div class="stage" id="stage"><section id="paper" class="paper" data-mode="vertical"><article id="body" class="pagebody vertical" aria-label="本文"><div class="intro"><strong>小説を読む</strong><span>保存した .ahvol・.novel.json または TXT・DOCX・Markdown・EPUB を開いてください。</span><span class="meta">ファイルは外部に送信しません。</span></div></article></section></div>
+<section id="navsheet" class="navsheet" hidden aria-label="目次としおり"><div class="navhead"><button id="tocTab" class="active" aria-pressed="true">目次</button><button id="markTab" aria-pressed="false">しおり</button><button id="navClose" class="close">閉じる</button></div>
+<div id="tocPanel" class="navpanel"><input id="tocSearch" type="search" placeholder="章・節を検索" aria-label="目次検索"><div id="tocList" class="navlist"></div><div class="navpager"><button id="tocPrev">前へ</button><span id="tocCount"></span><button id="tocNext">次へ</button></div></div>
+<div id="markPanel" class="navpanel" hidden><div class="bookmark-form"><input id="markLabel" maxlength="80" placeholder="しおりの名前（任意）" aria-label="しおりの名前"><button id="markAdd">この位置を追加</button></div><div id="markMessage" class="navmessage" role="status"></div><div id="markList" class="navlist"></div><div class="navpager"><button id="markPrev">前へ</button><span id="markCount"></span><button id="markNext">次へ</button></div></div></section>
+<footer class="nav"><div class="navrow" id="navrow"><button id="left" class="turn" disabled>次へ ←</button><span id="location" class="location">原稿未選択</span><button id="right" class="turn" disabled>→ 前へ</button></div><div class="progress-row"><div class="navtools"><button id="tocOpen" disabled>目次</button><button id="markOpen" disabled>しおり</button></div><input id="position" type="range" min="0" max="1" value="0" aria-label="本文位置" disabled></div><div class="resume" id="resume" aria-live="polite"></div><details id="settings"><summary class="meta">原稿の文字コード・操作</summary><div class="progress-row"><select id="encoding" aria-label="文字コード"><option value="auto">自動 UTF-8 / BOM</option><option value="shift_jis">Shift_JIS</option><option value="utf-8">UTF-8</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select><span id="hint" class="meta">縦書き：左ボタン・右スワイプで次へ</span></div></details></footer>
+</main><dialog id="imageViewer" aria-label="挿絵拡大"><div class="viewerbar"><button id="imageMinus">−</button><span id="imageZoom">100%</span><button id="imagePlus">＋</button><button id="imageFit">全体表示</button><button id="imageClose">閉じる</button></div><div id="imageViewport" class="imageviewport"><img id="imageFull" alt=""></div><div id="imageDescription" class="viewertext"></div></dialog><script type="module">
+import {openVolume,partFor} from './volume.mjs';
+import {getSample,sampleFromQuery} from './sample-loader.mjs';
+const Importer=(()=>{// AH-02-01: browser-only original manuscript intake. No upload, publish, or .scene rewrite.
+const LIMITS=Object.freeze({text:8*1024*1024,docx:24*1024*1024,epub:24*1024*1024,zipDeclared:64*1024*1024,zipExtracted:32*1024*1024,zipEntries:2048,xml:8*1024*1024,image:4*1024*1024,imagesTotal:12*1024*1024,blocks:50000});
+const fail=(code,message=code)=>{throw Object.assign(new Error(message),{code})};
+const check=(x,code,message)=>{if(!x)fail(code,message)};
+const textRun=(text,marks=[])=>({kind:'text',text,marks});
+const plain=r=>r.map(x=>x.kind==='text'||x.kind==='ruby'||x.kind==='link'?x.text:x.alt||'').join('');
+const toBytes=v=>v instanceof Uint8Array?v:new Uint8Array(v);
+const basename=name=>String(name||'原稿').split(/[\\/]/).at(-1).slice(0,240);
+const normalizeLines=s=>s.replace(/\r\n?/g,'\n');
+const safeText=s=>check(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(s),'BINARY_TEXT','テキストに未対応の制御文字があります。');
+function decodeText(bytes,encoding='auto'){
+ check(['auto','utf-8','shift_jis','utf-16le','utf-16be'].includes(encoding),'ENCODING');
+ const bom=bytes[0]===0xef&&bytes[1]===0xbb&&bytes[2]===0xbf?'utf-8':bytes[0]===0xff&&bytes[1]===0xfe?'utf-16le':bytes[0]===0xfe&&bytes[1]===0xff?'utf-16be':null;
+ if(encoding!=='auto'&&bom&&bom!==encoding)fail('BOM_MISMATCH','BOMと選択文字コードが一致していません。');
+ let used=encoding==='auto'?bom||'utf-8':encoding,s;
+ try{s=new TextDecoder(used,{fatal:true}).decode(bytes)}catch(e){
+  if(encoding!=='auto'||bom)fail('DECODE_FAILED','文字コードを確認してください。');
+  fail('ENCODING_REVIEW','UTF-8として読めません。Shift_JISなどを指定して取り込んでください。');
+ }
+ safeText(s);return {text:normalizeLines(s),encoding:used};
+}
+function rubyRuns(s,marks=[],warn=()=>{}){
+ // Explicit Aozora notation ｜漢字《かんじ》 and common kanji-only shorthand.
+ const re=/[｜|]([^｜|《》\n]+)《([^《》\n]+)》|([\p{Script=Han}々〆ヶ]+)《([^《》\n]+)》/gu;
+ const a=[];let p=0;
+ for(const m of s.matchAll(re)){if(m.index>p)a.push(textRun(s.slice(p,m.index),marks));a.push({kind:'ruby',text:m[1]??m[3],reading:m[2]??m[4],marks});p=m.index+m[0].length}
+ if(p<s.length)a.push(textRun(s.slice(p),marks));return a;
+}
+function createDoc(filename,format,encoding){
+ return {format:'ahako-novel',version:'1.0',title:basename(filename).replace(/\.[^.]+$/,''),language:'und',source:{filename:basename(filename),format,encoding},blocks:[],assets:[],warnings:[]};
+}
+function builder(doc){
+ const seen=new Set();return {warn(code){if(!seen.has(code)){doc.warnings.push(code);seen.add(code)}},add(type,runs=[],extra={}){check(doc.blocks.length<LIMITS.blocks,'TOO_MANY_BLOCKS','段落数が上限を超えています。原稿を分割してください。');doc.blocks.push({id:'b'+String(doc.blocks.length+1).padStart(6,'0'),type,runs,...extra});}};
+}
+function parseTxt(doc,s){const b=builder(doc);for(const line of s.split('\n'))b.add(line===''?'blank':'paragraph',rubyRuns(line));}
+function markdownInline(s,b,marks=[]){
+ // Deliberately bounded subset. Unknown syntax remains literal, never HTML.
+ const re=/!\[([^\]\n]*)\]\(([^)\n]+)\)|\[([^\]\n]+)\]\(([^)\n]+)\)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_|`([^`\n]+)`/g;
+ let pos=0;const out=[];
+ for(const m of s.matchAll(re)){
+  out.push(...rubyRuns(s.slice(pos,m.index),marks));
+  if(m[1]!==undefined){out.push({kind:'image',assetId:null,alt:m[1],target:m[2]});b.warn('MARKDOWN_IMAGE_REFERENCE_ONLY')}
+  else if(m[3]!==undefined){out.push({kind:'link',text:m[3],target:m[4],marks});b.warn('LINKS_NOT_OPENED')}
+  else if(m[5]!==undefined||m[6]!==undefined)out.push(...rubyRuns(m[5]??m[6],[...marks,'bold']));
+  else if(m[7]!==undefined||m[8]!==undefined)out.push(...rubyRuns(m[7]??m[8],[...marks,'italic']));
+  else out.push(textRun(m[9],[...marks,'code']));
+  pos=m.index+m[0].length;
+ }
+ out.push(...rubyRuns(s.slice(pos),marks));return out;
+}
+function parseMarkdown(doc,s){
+ const b=builder(doc),lines=s.split('\n');let para=[],fence=null,code=[],firstHeading=true;
+ const flush=()=>{if(para.length){b.add('paragraph',markdownInline(para.join('\n'),b));para=[]}};
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],f=line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+  if(fence){if(f&&f[1][0]===fence[0]&&f[1].length>=fence.length&&!f[2].trim()){b.add('code',[textRun(code.join('\n'),['code'])]);code=[];fence=null}else code.push(line);continue}
+  if(f){flush();fence=f[1];if(f[2].trim())b.warn('CODE_LANGUAGE_NOT_STORED');continue}
+  if(!line.trim()){flush();b.add('blank');continue}
+  const h=line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)\s*#*\s*$/);
+  const under=i+1<lines.length&&lines[i+1].match(/^ {0,3}(=+|-+)\s*$/);
+  if(h||under&&line.trim()&&!/^[-*>]/.test(line.trim())){flush();const level=h?h[1].length:under[1][0]==='='?1:2,runs=markdownInline(h?h[2]:line,b);b.add('heading',runs,{level});if(firstHeading&&level===1){doc.title=plain(runs)||doc.title;firstHeading=false}if(!h)i++;continue}
+  if(/^ {0,3}(?:\*\s*){3,}$|^ {0,3}(?:-\s*){3,}$|^ {0,3}(?:_\s*){3,}$/.test(line)){flush();b.add('separator');continue}
+  const q=line.match(/^ {0,3}> ?(.*)$/);if(q){flush();b.add('quote',markdownInline(q[1],b));continue}
+  const l=line.match(/^( {0,3})([-+*]|\d+[.)])[ \t]+(.*)$/);if(l){flush();b.add('list-item',markdownInline(l[3],b),{marker:l[2]});continue}
+  if(/<[^>]+>|^\s*\||^\s*\[.+\]:|^\s{4,}\S|^\s*\[\^/.test(line))b.warn('MARKDOWN_UNSUPPORTED_LITERAL');
+  para.push(line);
+ }
+ if(fence){b.warn('UNCLOSED_CODE_FENCE');b.add('code',[textRun(code.join('\n'),['code'])])}flush();
+}
+const u16=(d,i)=>d.getUint16(i,true),u32=(d,i)=>d.getUint32(i,true);
+const CRC_TABLE=Uint32Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function crc32(bytes){let c=0xffffffff;for(const x of bytes)c=CRC_TABLE[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function safeZipPath(n){return !!n&&n.length<=512&&!/[\\:\u0000-\u001f\u007f]/.test(n)&&!n.startsWith('/')&&!n.split('/').some((s,i,a)=>s==='..'||s==='.'||!s&&i!==a.length-1)}
+function openDocxZip(bytes,kind='DOCX'){
+ const ar=toBytes(bytes),d=new DataView(ar.buffer,ar.byteOffset,ar.byteLength);
+ check(ar.length>=22&&ar.length<=LIMITS.docx,'ZIP_SIZE',kind+'が破損しているかサイズ上限を超えています。');
+ let end=-1;for(let i=ar.length-22;i>=Math.max(0,ar.length-65557);i--)if(u32(d,i)===0x06054b50&&i+22+u16(d,i+20)===ar.length){end=i;break}
+ check(end>=0,'BAD_ZIP','有効な'+kind+' ZIPではありません。');
+ const n=u16(d,end+10),size=u32(d,end+12),start=u32(d,end+16);
+ check(u16(d,end+4)===0&&u16(d,end+6)===0&&u16(d,end+8)===n&&n>0&&n<=LIMITS.zipEntries&&start+size===end,'ZIP_FORMAT','分割ZIP・ZIP64などは未対応です。');
+ let p=start,total=0,extracted=0;const entries=new Map(),ranges=[],decoder=new TextDecoder('utf-8',{fatal:true});
+ for(let i=0;i<n;i++){
+  check(p+46<=end&&u32(d,p)===0x02014b50,'ZIP_CENTRAL');
+  const flag=u16(d,p+8),method=u16(d,p+10),crc=u32(d,p+16),packed=u32(d,p+20),len=u32(d,p+24),nl=u16(d,p+28),el=u16(d,p+30),cl=u16(d,p+32),offset=u32(d,p+42);
+  check(p+46+nl+el+cl<=end&&!(flag&0x2041)&&[0,8].includes(method)&&u16(d,p+34)===0,'ZIP_UNSUPPORTED');
+  const name=decoder.decode(ar.subarray(p+46,p+46+nl));check(safeZipPath(name)&&!entries.has(name),'ZIP_PATH');
+  check(offset+30<=start&&u32(d,offset)===0x04034b50,'ZIP_LOCAL');const lf=u16(d,offset+6),lm=u16(d,offset+8),ln=u16(d,offset+26),le=u16(d,offset+28),data=offset+30+ln+le;
+  check(data+packed<=start&&flag===lf&&method===lm&&decoder.decode(ar.subarray(offset+30,offset+30+ln))===name,'ZIP_HEADER_MISMATCH');
+  if(!(flag&8))check(u32(d,offset+14)===crc&&u32(d,offset+18)===packed&&u32(d,offset+22)===len,'ZIP_HEADER_MISMATCH');
+  check(method!==0||packed===len,'ZIP_SIZE_MISMATCH');total+=len;check(total<=LIMITS.zipDeclared,'ZIP_EXPANSION_LIMIT');
+  ranges.push([offset,data+packed]);entries.set(name,{data,packed,len,method,crc});p+=46+nl+el+cl;
+ }
+ check(p===end,'ZIP_CENTRAL');ranges.sort((a,b)=>a[0]-b[0]);for(let i=1;i<ranges.length;i++)check(ranges[i-1][1]<=ranges[i][0],'ZIP_OVERLAP');
+ const cache=new Map();
+ async function read(name,max=LIMITS.xml){
+  const e=entries.get(name);if(!e)return null;check(e.len<=max,'ENTRY_SIZE_LIMIT');if(cache.has(name))return cache.get(name);
+  check(extracted+e.len<=LIMITS.zipExtracted,'ZIP_EXPANSION_LIMIT');let out;
+  if(e.method===0)out=ar.slice(e.data,e.data+e.packed);
+  else{
+   check(typeof DecompressionStream==='function','DEFLATE_UNSUPPORTED','このブラウザでは'+kind+'を展開できません。');
+   let stream;try{stream=new Blob([ar.subarray(e.data,e.data+e.packed)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))}catch{fail('DEFLATE_UNSUPPORTED',kind+'の圧縮形式に対応していません。')}
+   const reader=stream.getReader();out=new Uint8Array(e.len);let pos=0;
+   try{while(true){const {done,value}=await reader.read();if(done)break;if(pos+value.length>e.len){await reader.cancel();fail('ZIP_EXPANSION_LIMIT')}out.set(value,pos);pos+=value.length}check(pos===e.len,'ZIP_SIZE_MISMATCH')}finally{reader.releaseLock()}
+  }
+  check(crc32(out)===e.crc,'ZIP_CRC_MISMATCH');extracted+=out.length;cache.set(name,out);return out;
+ }
+ return {names:[...entries.keys()],read};
+}
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',A='http://schemas.openxmlformats.org/drawingml/2006/main';
+const P='http://schemas.openxmlformats.org/package/2006/relationships';
+const direct=(el,ns,name)=>Array.from(el?.children||[]).find(c=>c.namespaceURI===ns&&c.localName===name);
+const w=(el,name)=>direct(el,W,name),val=(el,name)=>el?.getAttributeNS(W,name)||'';
+const parseXml=bytes=>{
+ if(!bytes)return null;
+ let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{fail('XML_ENCODING','UTF-8のDOCX XMLのみ対応しています。')}
+ check(!/<!\s*(?:DOCTYPE|ENTITY)/i.test(s),'XML_DTD','DTD・外部実体を含むXMLは読み込めません。');
+ const d=new DOMParser().parseFromString(s,'application/xml');check(!d.querySelector('parsererror'),'BAD_XML','DOCXのXMLが破損しています。');return d;
+};
+const base64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)};
+const imageMime=b=>b.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)?'image/png':b[0]===255&&b[1]===216&&b[2]===255?'image/jpeg':String.fromCharCode(...b.subarray(0,6)).match(/^GIF8[79]a$/)?'image/gif':String.fromCharCode(...b.subarray(0,4))==='RIFF'&&String.fromCharCode(...b.subarray(8,12))==='WEBP'?'image/webp':null;
+function relativePart(target){
+ if(!target||/[\\:%?#\u0000-\u001f]/.test(target))return null;
+ const parts=target.startsWith('/')?[]:['word'];for(const p of target.replace(/^\//,'').split('/')){if(!p||p==='.')continue;if(p==='..'){if(!parts.length)return null;parts.pop()}else parts.push(p)}
+ const name=parts.join('/');return safeZipPath(name)&&name.startsWith('word/media/')?name:null;
+}
+async function parseDocx(doc,bytes){
+ const b=builder(doc),zip=openDocxZip(bytes);
+ check(zip.names.includes('[Content_Types].xml')&&zip.names.includes('word/document.xml'),'NOT_DOCX','標準的なWord文書(.docx)ではありません。');
+ const types=parseXml(await zip.read('[Content_Types].xml'));check(types&&Array.from(types.documentElement.children).some(n=>n.getAttribute('PartName')==='/word/document.xml'&&n.getAttribute('ContentType')==='application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml'),'NOT_DOCX');
+ if(zip.names.some(n=>/^word\/(header|footer|footnotes|endnotes|comments)|vbaProject|embeddings\//i.test(n)))b.warn('DOCX_EXTRA_PARTS_OMITTED');
+ const tree=parseXml(await zip.read('word/document.xml')),body=w(tree.documentElement,'body');check(body,'DOCX_BODY_MISSING','未対応のWord XML形式です。');
+ const styles=parseXml(await zip.read('word/styles.xml')),styleMap=new Map();
+ for(const s of styles?.getElementsByTagNameNS(W,'style')||[]){
+  const name=val(w(s,'name'),'val'),type=val(s,'styleId'),outline=val(w(w(s,'pPr'),'outlineLvl'),'val');
+  const h=(name+' '+type).match(/(?:heading\s*|見出し\s*)([1-6])/i);
+  if(h)styleMap.set(type,Number(h[1]));else if(/^(?:title|表題)$/i.test(name)||type==='Title')styleMap.set(type,1);else if(/^[0-5]$/.test(outline))styleMap.set(type,Number(outline)+1);
+ }
+ const relDoc=parseXml(await zip.read('word/_rels/document.xml.rels')),rels=new Map();
+ for(const x of relDoc?.getElementsByTagNameNS(P,'Relationship')||[]){const id=x.getAttribute('Id');check(!rels.has(id),'DUPLICATE_RELATIONSHIP');rels.set(id,{target:x.getAttribute('Target'),external:x.getAttribute('TargetMode')==='External',type:x.getAttribute('Type')})}
+ const assetByPath=new Map();let imageTotal=0;
+ async function image(id,alt){
+  const rel=rels.get(id),placeholder={kind:'image',assetId:null,alt,target:rel?.target||''};
+  if(!rel||rel.external||!rel.type?.endsWith('/image')){b.warn('DOCX_IMAGE_UNRESOLVED');return placeholder}
+  const name=relativePart(rel.target);if(!name){b.warn('DOCX_IMAGE_UNRESOLVED');return placeholder}
+  if(assetByPath.has(name))return {...placeholder,assetId:assetByPath.get(name),target:''};
+  let bytes;try{bytes=await zip.read(name,LIMITS.image)}catch(e){if(e.code==='ENTRY_SIZE_LIMIT'){b.warn('DOCX_IMAGE_TOO_LARGE');return placeholder}throw e}
+  const mime=bytes&&imageMime(bytes);if(!mime){b.warn('DOCX_IMAGE_UNSUPPORTED');return placeholder}
+  if(imageTotal+bytes.length>LIMITS.imagesTotal){b.warn('DOCX_IMAGE_TOTAL_LIMIT');return placeholder}
+  check(globalThis.crypto?.subtle,'CRYPTO_UNAVAILABLE','素材の識別に対応したブラウザで開いてください。');
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+  const assetId='sha256:'+hash;if(!doc.assets.some(a=>a.id===assetId)){imageTotal+=bytes.length;doc.assets.push({id:assetId,mime,byteLength:bytes.length,dataBase64:base64(bytes)})}
+  assetByPath.set(name,assetId);return {...placeholder,assetId,target:''};
+ }
+ const getText=el=>Array.from(el?.getElementsByTagNameNS(W,'t')||[],x=>x.textContent).join('');
+ const on=el=>el&&(!el.hasAttributeNS(W,'val')||!['0','false','off'].includes(val(el,'val')));
+ async function runs(node,marks=[]){
+  const out=[];
+  for(const x of Array.from(node.children)){
+   if(x.namespaceURI!==W){b.warn('DOCX_UNSUPPORTED_OBJECT');continue}
+   const n=x.localName;
+   if(n==='r'){const props=w(x,'rPr'),next=[...marks];if(on(w(props,'b')))next.push('bold');if(on(w(props,'i')))next.push('italic');if(w(props,'u')&&!['none','0'].includes(val(w(props,'u'),'val')))next.push('underline');out.push(...await runs(x,[...new Set(next)]))}
+   else if(n==='t')out.push(textRun(x.textContent,marks));
+   else if(n==='tab')out.push(textRun('\t',marks));
+   else if(n==='br'||n==='cr'){if(val(x,'type')==='page'){out.push({kind:'page-break'});b.warn('DOCX_PAGE_BREAK_METADATA_ONLY')}else out.push(textRun('\n',marks))}
+   else if(n==='ruby'){const text=getText(w(x,'rubyBase')),reading=getText(w(x,'rt'));if(text&&reading)out.push({kind:'ruby',text,reading,marks});else{out.push(textRun(text||reading,marks));b.warn('DOCX_RUBY_INCOMPLETE')}}
+   else if(n==='drawing'){const props=Array.from(x.getElementsByTagName('*')).find(e=>e.localName==='docPr');const alt=props?.getAttribute('descr')||props?.getAttribute('title')||'挿絵';const blips=x.getElementsByTagNameNS(A,'blip');if(!blips.length){b.warn('DOCX_DRAWING_UNSUPPORTED');out.push({kind:'image',assetId:null,alt,target:''})}else for(const blip of blips)out.push(await image(blip.getAttributeNS(R,'embed')||blip.getAttributeNS(R,'link'),alt))}
+   else if(n==='hyperlink'){b.warn('LINKS_NOT_OPENED');out.push(...await runs(x,marks))}
+   else if(['ins','moveTo','smartTag','sdt','sdtContent','fldSimple'].includes(n)){if(['ins','moveTo'].includes(n))b.warn('DOCX_TRACKED_CHANGES_FINAL_VIEW');if(n==='fldSimple')b.warn('DOCX_FIELD_RESULT_ONLY');out.push(...await runs(x,marks))}
+   else if(['del','moveFrom'].includes(n))b.warn('DOCX_TRACKED_CHANGES_FINAL_VIEW');
+   else if(['instrText','fldChar','footnoteReference','endnoteReference','commentReference','pict','object','sym','txbxContent'].includes(n))b.warn('DOCX_UNSUPPORTED_INLINE');
+   else if(!['pPr','rPr','bookmarkStart','bookmarkEnd','proofErr','lastRenderedPageBreak','commentRangeStart','commentRangeEnd','sdtPr'].includes(n))b.warn('DOCX_UNSUPPORTED_INLINE');
+  }
+  return out;
+ }
+ async function paragraph(p){
+  const props=w(p,'pPr'),style=val(w(props,'pStyle'),'val'),outline=val(w(props,'outlineLvl'),'val');
+  const level=/^[0-5]$/.test(outline)?Number(outline)+1:styleMap.get(style)||Number(style.match(/^Heading([1-6])$/i)?.[1])||0;
+  const rr=await runs(p);
+  if(w(props,'numPr'))b.warn('DOCX_LIST_NUMBERING_NOT_RESOLVED');
+  if(w(props,'pageBreakBefore'))b.warn('DOCX_PAGE_BREAK_METADATA_ONLY');
+  b.add(level?'heading':w(props,'numPr')?'list-item':rr.length?'paragraph':'blank',rr,level?{level}:w(props,'numPr')?{marker:'•'}:{});
+ }
+ async function bodyNodes(el){for(const x of Array.from(el.children)){
+  if(x.namespaceURI!==W){b.warn('DOCX_UNSUPPORTED_BLOCK');continue}
+  if(x.localName==='p')await paragraph(x);
+  else if(x.localName==='tbl'){
+   b.warn('DOCX_TABLE_FLATTENED');
+   for(const row of Array.from(x.children).filter(e=>e.namespaceURI===W&&e.localName==='tr')){
+    const rr=[];let first=true;
+    for(const cell of Array.from(row.children).filter(e=>e.namespaceURI===W&&e.localName==='tc')){
+     if(!first)rr.push(textRun('\t'));first=false;
+     let firstP=true;for(const p of Array.from(cell.getElementsByTagNameNS(W,'p'))){if(!firstP)rr.push(textRun('\n'));firstP=false;rr.push(...await runs(p))}
+    }
+    b.add('table-row',rr);
+   }
+  }else if(['sdt','sdtContent','ins','moveTo'].includes(x.localName)){if(['ins','moveTo'].includes(x.localName))b.warn('DOCX_TRACKED_CHANGES_FINAL_VIEW');await bodyNodes(x)}
+  else if(['del','moveFrom'].includes(x.localName))b.warn('DOCX_TRACKED_CHANGES_FINAL_VIEW');
+  else if(!['sectPr','sdtPr'].includes(x.localName))b.warn('DOCX_UNSUPPORTED_BLOCK');
+ }}
+ await bodyNodes(body);
+ const core=parseXml(await zip.read('docProps/core.xml')),title=core?.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/','title')[0]?.textContent?.trim();
+ if(title)doc.title=title;else{const h=doc.blocks.find(b=>b.type==='heading'&&b.level===1);if(h)doc.title=plain(h.runs)||doc.title}
+ b.warn('DOCX_PAGE_LAYOUT_NOT_IMPORTED');
+}
+async function importNovel({filename,data,encoding='auto'}){
+ check(data instanceof Uint8Array||data instanceof ArrayBuffer,'BAD_BYTES');
+ const name=basename(filename),ext=name.split('.').at(-1).toLowerCase(),format=ext==='txt'?'txt':['md','markdown'].includes(ext)?'markdown':ext==='docx'?'docx':ext==='epub'?'epub':null;
+ check(format,'UNSUPPORTED_FILE','TXT・DOCX・Markdown・EPUBを選択してください。');
+ const bytes=toBytes(data);check(bytes.length>0&&bytes.length<=(LIMITS[format]||LIMITS.text),'FILE_SIZE','空ファイル、または上限を超えています。');
+ const doc=createDoc(name,format,['docx','epub'].includes(format)?'utf-8':null);
+ if(format==='epub')await parseEpub(doc,bytes);else if(format==='docx')await parseDocx(doc,bytes);else{const decoded=decodeText(bytes,encoding);doc.source.encoding=decoded.encoding;if(format==='txt')parseTxt(doc,decoded.text);else parseMarkdown(doc,decoded.text)}
+ check(doc.blocks.some(b=>b.runs.some(r=>r.kind==='image'||r.kind==='page-break'||r.text?.trim())),'EMPTY_MANUSCRIPT','本文がありません。');
+ return doc;
+}
+
+// AH-02-09: EPUB 2/3 reflow intake. Parse inert XML; do not insert publication
+// DOM, fetch URLs, run scripts, apply publisher CSS or decrypt resources.
+const EPUB_XHTML='http://www.w3.org/1999/xhtml',EPUB_OPF='http://www.idpf.org/2007/opf',EPUB_DC='http://purl.org/dc/elements/1.1/',EPUB_NS='http://www.idpf.org/2007/ops';
+const epubKids=e=>Array.from(e?.children||[]),epubTag=e=>String(e?.localName||'').toLowerCase(),epubAttr=(e,k)=>e?.getAttribute(k)||'';
+const epubDirect=(e,n)=>epubKids(e).find(c=>epubTag(c)===n);
+const epubAll=(e,n)=>Array.from(e?.getElementsByTagNameNS('*',n)||[]);
+const epubClean=(s,n=1024)=>String(s||'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').trim().slice(0,n);
+function epubXml(bytes,label){
+ check(bytes,'EPUB_MISSING_PART','EPUBが参照しているファイルがありません：'+label);
+ let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{fail('EPUB_XML_ENCODING','UTF-8のEPUB XMLのみ対応しています。')}
+ // Allow the usual XHTML external declaration without resolving it. Internal
+ // subsets/entities are rejected, and XML is never parsed in HTML mode.
+ check(!/<!\s*ENTITY|<!\s*DOCTYPE[^>]*\[/i.test(s),'EPUB_DTD','外部実体・内部DTDを含むEPUBは未対応です。');
+ s=s.replace(/<!DOCTYPE\s+[^>]*>/gi,'').replace(/&(nbsp|ensp|emsp|thinsp|hellip|mdash|ndash|lsquo|rsquo|ldquo|rdquo|copy|reg);/g,(_,k)=>({nbsp:'&#160;',ensp:'&#8194;',emsp:'&#8195;',thinsp:'&#8201;',hellip:'&#8230;',mdash:'&#8212;',ndash:'&#8211;',lsquo:'&#8216;',rsquo:'&#8217;',ldquo:'&#8220;',rdquo:'&#8221;',copy:'&#169;',reg:'&#174;'}[k]));
+ const d=new DOMParser().parseFromString(s,'application/xml');check(d.documentElement&&!d.querySelector('parsererror'),'EPUB_BAD_XML','EPUBのXMLを読み込めません：'+label);
+ // xml:base is not supported; never reinterpret archive paths using it.
+ check(![d.documentElement,...epubAll(d.documentElement,'*')].some(x=>x.getAttributeNS?.('http://www.w3.org/XML/1998/namespace','base')),'EPUB_XML_BASE','xml:baseを指定するEPUBには未対応です。');
+ return d.documentElement;
+}
+function epubResolve(base,href){
+ if(typeof href!=='string'||!href||href.length>2048||/^[a-z][a-z0-9+.-]*:|^\/|[\\?\u0000-\u001f]/i.test(href))return null;
+ const hash=href.indexOf('#'),raw=hash<0?href:href.slice(0,hash),frag=hash<0?'':href.slice(hash+1);let fragment;
+ try{fragment=decodeURIComponent(frag);if(/[\u0000-\u001f]/.test(fragment))return null}catch{return null}
+ const parts=base.split('/');parts.pop();
+ if(!raw)return {path:base,fragment};
+ for(const piece of raw.split('/')){let p;try{p=decodeURIComponent(piece)}catch{return null}
+  if(/[\\/:?#\u0000-\u001f]/.test(p))return null;if(!p||p==='.')continue;
+  if(p==='..'){if(!parts.length)return null;parts.pop()}else parts.push(p)
+ }
+ const path=parts.join('/');return safeZipPath(path)&&!path.endsWith('/')?{path,fragment}:null;
+}
+const epubBlocks=new Set(['p','h1','h2','h3','h4','h5','h6','div','section','article','body','main','header','footer','aside','address','blockquote','pre','hr','ul','ol','li','dl','dt','dd','table','thead','tbody','tfoot','tr','td','th','figure','figcaption']);
+const epubSkip=new Set(['script','style','iframe','object','embed','link','meta','canvas','audio','video','source','svg','math','form','input','button','template','noscript']);
+async function parseEpub(doc,bytes){
+ const b=builder(doc),zip=openDocxZip(bytes,'EPUB'),names=new Set(zip.names);
+ check(new TextDecoder().decode(await zip.read('mimetype',64)||new Uint8Array())==='application/epub+zip','NOT_EPUB','EPUBのmimetypeを確認できません。');
+ check(!names.has('META-INF/encryption.xml'),'EPUB_ENCRYPTED','暗号化・難読化された素材を含むEPUBには未対応です。');
+ const container=epubXml(await zip.read('META-INF/container.xml'),'container.xml');
+ const roots=epubAll(container,'rootfile').filter(e=>epubAttr(e,'media-type')==='application/oebps-package+xml');
+ check(roots.length===1,'EPUB_ROOTFILE','複数版を含むEPUB、または書誌ファイルがないEPUBには未対応です。');
+ const opf=epubAttr(roots[0],'full-path');check(safeZipPath(opf)&&names.has(opf),'EPUB_PACKAGE_PATH','EPUBの書誌ファイルが不正です。');
+ const pkg=epubXml(await zip.read(opf),opf);check(epubTag(pkg)==='package'&&pkg.namespaceURI===EPUB_OPF&&/^[23](?:\.|$)/.test(epubAttr(pkg,'version')),'EPUB_VERSION','EPUB 2/3を選択してください。');
+ const metadata=epubDirect(pkg,'metadata'),manifest=epubDirect(pkg,'manifest'),spine=epubDirect(pkg,'spine');
+ check(metadata&&manifest&&spine,'EPUB_STRUCTURE','EPUBの書誌・収録順が不正です。');
+ const metas=epubKids(metadata).filter(e=>epubTag(e)==='meta'),fixed=metas.some(e=>((epubAttr(e,'property')==='rendition:layout'&&e.textContent.trim()==='pre-paginated')||(/fixed-layout/i.test(epubAttr(e,'name'))&&/^(true|yes|pre-paginated)$/i.test(epubAttr(e,'content')))));
+ let appleFixed=false;if(names.has('META-INF/com.apple.ibooks.display-options.xml')){const a=epubXml(await zip.read('META-INF/com.apple.ibooks.display-options.xml'),'display-options.xml');appleFixed=epubAll(a,'option').some(x=>epubAttr(x,'name')==='fixed-layout'&&x.textContent.trim()==='true')}
+ check(!fixed&&!appleFixed,'EPUB_FIXED_LAYOUT','固定レイアウトEPUBです。AH-02-10の対象となるためリフロー変換しません。');
+ const metaValues=n=>{const values=Array.from(metadata.getElementsByTagNameNS(EPUB_DC,n),e=>e.textContent.trim()).filter(Boolean);if(values.length>32||values.some(x=>x.length>400))b.warn('EPUB_METADATA_TRUNCATED');return values.slice(0,32).map(x=>epubClean(x,400))};
+ const title=metaValues('title')[0];if(title)doc.title=title;
+ const readingDirection=epubAttr(spine,'page-progression-direction'),info={creators:metaValues('creator'),languages:metaValues('language'),identifiers:metaValues('identifier'),readingDirection:['ltr','rtl'].includes(readingDirection)?readingDirection:'default',toc:[]};
+ doc.source.epub=info;
+ const items=new Map(),paths=new Map();
+ for(const item of epubKids(manifest).filter(e=>epubTag(e)==='item')){
+  const id=epubAttr(item,'id'),href=epubAttr(item,'href'),ref=epubResolve(opf,href),type=epubAttr(item,'media-type'),properties=epubAttr(item,'properties').split(/\s+/);
+  check(id&&!items.has(id),'EPUB_MANIFEST_ID','EPUBのmanifest IDが不正です。');
+  const value={id,path:ref&&!ref.fragment?ref.path:null,type,properties};items.set(id,value);
+  if(value.path){check(!paths.has(value.path),'EPUB_DUPLICATE_PATH','EPUBのmanifestに重複したパスがあります。');paths.set(value.path,value)}
+  else b.warn('EPUB_REMOTE_OR_UNRESOLVED_RESOURCE');
+ }
+ const reading=epubKids(spine).filter(e=>epubTag(e)==='itemref');check(reading.length>0&&reading.length<=1000,'EPUB_SPINE','EPUBの本文ファイル数が上限を超えています。');
+ for(const x of reading){const item=items.get(epubAttr(x,'idref'));check(item,'EPUB_SPINE_REFERENCE','EPUBの本文参照が不正です。');
+  check(!epubAttr(x,'properties').split(/\s+/).includes('rendition:layout-pre-paginated')&&!item.properties.includes('rendition:layout-pre-paginated'),'EPUB_FIXED_LAYOUT','固定レイアウトのページを含むEPUBはAH-02-10の対象です。')}
+ const anchorMap=new Map(),assetByPath=new Map(),assetIds=new Set();let imageTotal=0,textTotal=0,runTotal=0;
+ const add=(type,runs,extra={},anchors=[],path)=>{
+  for(const r of runs)for(const k of ['text','reading','alt','target'])if(typeof r[k]==='string'){safeText(r[k]);textTotal+=r[k].length}
+  runTotal+=runs.length;check(textTotal<=8*1024*1024&&runTotal<=200000,'EPUB_MANUSCRIPT_LIMIT','変換後の原稿が上限を超えています。分割してください。');
+  b.add(type,runs,extra);const id=doc.blocks.at(-1).id;
+  if(!anchorMap.has(path+'#'))anchorMap.set(path+'#',id);
+  for(const a of anchors)if(a&&!anchorMap.has(path+'#'+a))anchorMap.set(path+'#'+a,id);
+ };
+ function nodeId(el){return epubAttr(el,'id')||el?.getAttributeNS?.('http://www.w3.org/XML/1998/namespace','id')||''}
+ async function image(el,path,sourceOverride=null,altOverride=null){
+  const alt=epubClean(altOverride||epubAttr(el,'alt')||epubAttr(el,'title')||'挿絵',400),src=sourceOverride??epubAttr(el,'src'),ref=epubResolve(path,src),fallback={kind:'image',assetId:null,alt,target:epubClean(src,1024)};
+  if(!ref||ref.fragment||!paths.has(ref.path)){b.warn('EPUB_IMAGE_UNRESOLVED');return fallback}
+  const item=paths.get(ref.path);if(!['image/jpeg','image/png','image/gif','image/webp'].includes(item.type)){b.warn('EPUB_IMAGE_UNSUPPORTED');return fallback}
+  if(assetByPath.has(ref.path))return {...fallback,assetId:assetByPath.get(ref.path),target:''};
+  let data;try{data=await zip.read(ref.path,LIMITS.image)}catch(e){if(e.code==='ENTRY_SIZE_LIMIT'){b.warn('EPUB_IMAGE_TOO_LARGE');return fallback}throw e}
+  const mime=data&&imageMime(data);if(mime!==item.type){b.warn('EPUB_IMAGE_INVALID');return fallback}
+  check(globalThis.crypto?.subtle,'CRYPTO_UNAVAILABLE','素材の識別に対応したブラウザで開いてください。');
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join(''),assetId='sha256:'+hash;
+  if(!assetIds.has(assetId)){if(imageTotal+data.length>LIMITS.imagesTotal){b.warn('EPUB_IMAGE_TOTAL_LIMIT');return fallback}imageTotal+=data.length;assetIds.add(assetId);doc.assets.push({id:assetId,mime,byteLength:data.length,dataBase64:base64(data)})}
+  assetByPath.set(ref.path,assetId);return {...fallback,assetId,target:''};
+ }
+ const hidden=e=>e.hasAttribute?.('hidden')||/\bdisplay\s*:\s*none\b/i.test(epubAttr(e,'style'));
+ function compact(runs,preserve=false){
+  const out=[];for(const r of runs){if(r.kind==='text'||r.kind==='link'){
+    
+    if(!preserve&&out.at(-1)?.text?.endsWith(' ')&&r.text.startsWith(' '))r.text=r.text.slice(1);
+    if(!out.length&&!preserve)r.text=r.text.replace(/^ +/,'');if(!r.text)continue;
+    const prev=out.at(-1);if(prev?.kind===r.kind&&JSON.stringify(prev.marks)===JSON.stringify(r.marks)&&prev.target===r.target){prev.text+=r.text;continue}
+   }out.push(r)}
+  if(!preserve&&['text','link'].includes(out.at(-1)?.kind))out.at(-1).text=out.at(-1).text.replace(/ +$/,'');
+  return out.filter(r=>!['text','link'].includes(r.kind)||r.text);
+ }
+ async function chapter(root,path){
+  const body=epubDirect(root,'body');check(epubTag(root)==='html'&&(!root.namespaceURI||root.namespaceURI===EPUB_XHTML)&&body,'EPUB_XHTML_BODY','EPUB本文がXHTMLではありません：'+path);
+  let current=[],pending=[],context={type:'paragraph',extra:{}},depth=0;
+  function flush(force=false){const runs=compact(current,context.type==='code');current=[];if(runs.length||force){add(runs.length?context.type:'blank',runs,runs.length?context.extra:{},pending,path);pending=[]}}
+  function id(e){const a=nodeId(e);if(a&&a.length<=1024)pending.push(a)}
+  function ruby(el,marks){
+   const out=[];let base='',readings=[];
+   const emit=()=>{if(!base&&!readings.length)return;const reading=readings.join('');if(base&&reading)out.push({kind:'ruby',text:base,reading,marks});else if(base||reading){out.push(textRun(base||reading,marks));b.warn('EPUB_RUBY_INCOMPLETE')}base='';readings=[]};
+   for(const n of Array.from(el.childNodes||[])){
+    if(n.nodeType===3||n.nodeType===4){if(readings.length)emit();base+=n.textContent}
+    else if(n.nodeType===1){const t=epubTag(n);if(t==='rp')continue;if(t==='rt'){readings.push(n.textContent);continue}if(t==='rtc'){b.warn('EPUB_COMPLEX_RUBY');continue}if(readings.length)emit();base+=n.textContent}
+   }
+   emit();return out;
+  }
+  async function walk(n,marks=[],link=null,list=null){
+   check(++depth<=128,'EPUB_NESTING_LIMIT','EPUBの入れ子が深すぎます。');
+   try{
+    if(n.nodeType===3||n.nodeType===4){const text=context.type==='code'?n.textContent:n.textContent.replace(/[ \t\r\n]+/g,' ');if(text)current.push(link?{kind:'link',text,target:link,marks}:textRun(text,marks));return}
+    if(n.nodeType!==1)return;const t=epubTag(n);
+    if(hidden(n))return;
+    if(t==='svg'){
+     const images=epubAll(n,'image'),allowed=new Set(['image','title','desc']);
+     if(images.length===1&&epubKids(n).every(c=>allowed.has(epubTag(c)))){
+      const im=images[0],src=epubAttr(im,'href')||im.getAttributeNS?.('http://www.w3.org/1999/xlink','href')||'';
+      id(n);current.push(await image(im,path,src,epubDirect(n,'title')?.textContent||'挿絵'));b.warn('EPUB_SVG_LAYOUT_SIMPLIFIED');return
+     }
+    }
+    if(epubSkip.has(t)){if(!['style','link','meta'].includes(t))b.warn('EPUB_ACTIVE_OR_UNSUPPORTED_CONTENT_OMITTED');return}
+    if(t==='ruby'){id(n);current.push(...ruby(n,marks));if(link)b.warn('EPUB_LINK_RUBY_LABEL_ONLY');return}
+    if(t==='img'){id(n);current.push(await image(n,path));return}
+    if(t==='br'){id(n);current.push(textRun('\n',marks));return}
+    if(t==='hr'){flush();id(n);add('separator',[],{},pending,path);pending=[];return}
+    const nextMarks=[...new Set([...marks,...(['b','strong'].includes(t)?['bold']:['i','em'].includes(t)?['italic']:t==='u'?['underline']:t==='code'?['code']:[])])];
+    const nextLink=t==='a'&&epubAttr(n,'href')?epubClean(epubAttr(n,'href'),1024):link;if(t==='a'&&nextLink)b.warn('EPUB_LINKS_NOT_OPENED');
+    if(epubBlocks.has(t)){
+     flush();id(n);const prev=context;
+     if(/^h[1-6]$/.test(t))context={type:'heading',extra:{level:Number(t[1])}};
+     else if(t==='blockquote')context={type:'quote',extra:{}};
+     else if(t==='pre')context={type:'code',extra:{}};
+     else if(t==='li')context={type:'list-item',extra:{marker:list?.ordered?String(list.next++)+'.':'•'}};
+     else if(t==='tr'){context={type:'table-row',extra:{}};b.warn('EPUB_TABLE_FLATTENED')}
+     else if(!['td','th'].includes(t)&&!['quote','list-item','code','table-row'].includes(context.type))context={type:'paragraph',extra:{}};
+     const newList=t==='ol'?{ordered:true,next:Number(epubAttr(n,'start')||1)||1}:t==='ul'?{ordered:false}:list;
+     const before=doc.blocks.length;for(const child of Array.from(n.childNodes||[]))await walk(child,nextMarks,nextLink,newList);
+     flush(t==='p'&&doc.blocks.length===before&&current.length===0);context=prev;return;
+    }
+    id(n);for(const child of Array.from(n.childNodes||[]))await walk(child,nextMarks,nextLink,list);
+   }finally{depth--}
+  }
+  await walk(body);flush();if(pending.length&&anchorMap.has(path+'#'))for(const a of pending)if(!anchorMap.has(path+'#'+a))anchorMap.set(path+'#'+a,doc.blocks.at(-1).id);
+ }
+ const readPaths=new Set();
+ for(const ref of reading){const item=items.get(epubAttr(ref,'idref'));
+  if(epubAttr(ref,'linear')==='no'){b.warn('EPUB_NONLINEAR_OMITTED');continue}
+  check(item.path&&names.has(item.path)&&item.type==='application/xhtml+xml','EPUB_SPINE_MEDIA','本文に未対応の形式・外部参照があります。');
+  check(!readPaths.has(item.path),'EPUB_REPEATED_SPINE','同一本文ファイルを繰り返すEPUBは未対応です。');readPaths.add(item.path);
+  await chapter(epubXml(await zip.read(item.path),item.path),item.path);
+ }
+ function tocAdd(path,href,label,level){
+  const ref=epubResolve(path,href),blockId=ref&&anchorMap.get(ref.path+'#'+ref.fragment),name=epubClean(label,400);
+  if(!blockId||!name){b.warn('EPUB_TOC_TARGET_UNRESOLVED');return}
+  check(info.toc.length<5000,'EPUB_TOC_LIMIT','EPUBの目次が上限を超えています。');
+  if(!info.toc.some(x=>x.blockId===blockId&&x.label===name))info.toc.push({blockId,label:name,level:Math.min(6,Math.max(1,level))});
+ }
+ const nav=[...items.values()].find(x=>x.properties.includes('nav'));
+ if(nav?.path&&names.has(nav.path)){
+  const root=epubXml(await zip.read(nav.path),nav.path),toc=epubAll(root,'nav').find(e=>(e.getAttributeNS?.(EPUB_NS,'type')||epubAttr(e,'epub:type')).split(/\s+/).includes('toc'));
+  function navWalk(el,level=0,depth=0){check(depth<=128,'EPUB_NESTING_LIMIT');const next=epubTag(el)==='ol'?level+1:level;if(epubTag(el)==='a')tocAdd(nav.path,epubAttr(el,'href'),el.textContent,next);for(const c of epubKids(el))navWalk(c,next,depth+1)}
+  if(toc)navWalk(toc);else b.warn('EPUB_TOC_NOT_FOUND');
+ }else{
+  const ncx=items.get(epubAttr(spine,'toc'))||[...items.values()].find(x=>x.type==='application/x-dtbncx+xml');
+  if(ncx?.path&&names.has(ncx.path)){
+   const root=epubXml(await zip.read(ncx.path),ncx.path),map=epubDirect(root,'navmap');
+   function ncxWalk(el,level=1){check(level<=128,'EPUB_NESTING_LIMIT');for(const c of epubKids(el).filter(e=>epubTag(e)==='navpoint')){const label=epubDirect(epubDirect(c,'navlabel'),'text')?.textContent,src=epubAttr(epubDirect(c,'content'),'src');tocAdd(ncx.path,src,label,level);ncxWalk(c,level+1)}}
+   if(map)ncxWalk(map);
+  }
+ }
+ if(!info.toc.length)b.warn('EPUB_TOC_FALLBACK_HEADINGS');
+ b.warn('EPUB_CSS_LAYOUT_NOT_IMPORTED');
+}
+
+return {importNovel,LIMITS};})();
+const Validator=(()=>{// AH-02-02: local manuscript editor. Pure data model, no publication, networking or scene mutation.
+const EDIT_LIMITS=Object.freeze({blocks:50000,textUnits:8*1024*1024,runs:200000,image:4*1024*1024,images:12*1024*1024,json:40*1024*1024,undo:50,undoUnits:2*1024*1024});
+const E=EDIT_LIMITS,clone=structuredClone;
+const check=(v,c,m=c)=>{if(!v)throw Object.assign(new Error(m),{code:c})};
+const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const str=v=>typeof v==='string'&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v);
+const docId=v=>typeof v==='string'&&/^b[0-9]{6}$/.test(v)&&Number(v.slice(1))>0;
+const assetId=v=>typeof v==='string'&&/^sha256:[a-f0-9]{64}$/.test(v);
+const marksOk=m=>Array.isArray(m)&&m.every(x=>['bold','italic','underline','code'].includes(x))&&new Set(m).size===m.length;
+const validTypes=['paragraph','heading','blank','quote','code','separator','table-row','list-item'];
+const makeText=(text='',marks=[])=>({kind:'text',text,marks});
+const blockCost=b=>b.runs.reduce((n,r)=>n+['text','reading','alt','target'].reduce((s,k)=>s+(typeof r[k]==='string'?r[k].length:0),0),b.marker?.length||0);
+const runCount=b=>b.runs.length;
+const plainBlock=b=>b&&(b.type==='blank'&&b.runs.length===0||b.type==='paragraph'&&b.runs.length<=1&&b.runs.every(r=>r.kind==='text'&&r.marks.length===0&&!/[\r\n]/.test(r.text)));
+const plainLine=b=>b.runs[0]?.text||'';
+const validImageMime=b=>b.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)?'image/png':b[0]===255&&b[1]===216&&b[2]===255?'image/jpeg':String.fromCharCode(...b.subarray(0,6)).match(/^GIF8[79]a$/)?'image/gif':String.fromCharCode(...b.subarray(0,4))==='RIFF'&&String.fromCharCode(...b.subarray(8,12))==='WEBP'?'image/webp':null;
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=16384)s+=String.fromCharCode(...b.subarray(i,i+16384));return btoa(s)};
+function validateRun(r,ids){
+ check(r&&typeof r==='object','BAD_RUN');
+ if(r.kind==='text')check(exact(r,['kind','text','marks'])&&str(r.text)&&marksOk(r.marks),'BAD_TEXT_RUN');
+ else if(r.kind==='ruby')check(exact(r,['kind','text','reading','marks'])&&str(r.text)&&str(r.reading)&&marksOk(r.marks),'BAD_RUBY_RUN');
+ else if(r.kind==='link')check(exact(r,['kind','text','target','marks'])&&str(r.text)&&str(r.target)&&marksOk(r.marks),'BAD_LINK_RUN');
+ else if(r.kind==='image')check(exact(r,['kind','assetId','alt','target'])&&str(r.alt)&&str(r.target)&&(r.assetId===null||ids.has(r.assetId)),'MISSING_IMAGE_ASSET');
+ else check(exact(r,['kind'])&&r.kind==='page-break','BAD_RUN_KIND');
+}
+function validateBlock(b,ids){
+ check(b&&validTypes.includes(b.type)&&docId(b.id)&&Array.isArray(b.runs),'BAD_BLOCK');
+ const fields=['id','type','runs'];
+ if(b.type==='heading'){fields.push('level');check(Number.isInteger(b.level)&&b.level>=1&&b.level<=6,'BAD_HEADING')}
+ if(b.type==='list-item'){fields.push('marker');check(str(b.marker)&&b.marker.length<=100,'BAD_MARKER')}
+ check(exact(b,fields),'BAD_BLOCK_FIELDS');
+ // Legacy imports can contain an empty paragraph; never flatten or infer formatting.
+ for(const r of b.runs)validateRun(r,ids);
+}
+async function validateNovelDocument(input){
+ const isOld=input?.version==='1.0';
+ check(exact(input,['format','version','title','language','source','blocks','assets','warnings',...isOld?[]:['editor']])&&input.format==='ahako-novel'&&['1.0','1.1'].includes(input.version),'BAD_NOVEL_FORMAT','対応する .novel.json ではありません。');
+ check(str(input.title)&&input.title.length<=1024&&input.language==='und','BAD_METADATA');
+ const s=input.source;
+ check(exact(s,['filename','format','encoding',...(s?.format==='epub'?['epub']:[])])&&str(s.filename)&&s.filename.length<=240&&['txt','markdown','docx','epub',...isOld?[]:['editor']].includes(s.format)&&['utf-8','shift_jis','utf-16le','utf-16be'].includes(s.encoding),'BAD_SOURCE');
+ if(s.format==='epub'){
+  const m=s.epub,strings=v=>Array.isArray(v)&&v.length<=32&&v.every(x=>str(x)&&x.length<=400);
+  check(exact(m,['creators','languages','identifiers','readingDirection','toc'])&&strings(m.creators)&&strings(m.languages)&&strings(m.identifiers)&&['ltr','rtl','default'].includes(m.readingDirection)&&Array.isArray(m.toc)&&m.toc.length<=5000&&m.toc.every(t=>exact(t,['blockId','label','level'])&&docId(t.blockId)&&str(t.label)&&t.label.length>0&&t.label.length<=400&&Number.isInteger(t.level)&&t.level>=1&&t.level<=6),'BAD_EPUB_METADATA');
+ }
+ check(Array.isArray(input.assets)&&Array.isArray(input.blocks)&&input.blocks.length<=E.blocks&&Array.isArray(input.warnings)&&input.warnings.every(x=>str(x)&&x.length<=200)&&input.warnings.length<=512,'BAD_DOCUMENT_CONTENT');
+ const ids=new Set();let imageBytes=0;
+ for(const a of input.assets){
+  check(exact(a,['id','mime','byteLength','dataBase64'])&&assetId(a.id)&&!ids.has(a.id)&&Number.isSafeInteger(a.byteLength)&&a.byteLength>0&&a.byteLength<=E.image&&typeof a.dataBase64==='string'&&a.dataBase64.length===4*Math.ceil(a.byteLength/3)&&/^[A-Za-z0-9+/]*={0,2}$/.test(a.dataBase64),'BAD_IMAGE_ASSET');
+  imageBytes+=a.byteLength;check(imageBytes<=E.images,'IMAGE_TOTAL_LIMIT');
+  let decoded;try{decoded=Uint8Array.from(atob(a.dataBase64),x=>x.charCodeAt(0))}catch{check(false,'BAD_IMAGE_BASE64')}
+  check(decoded.length===a.byteLength&&validImageMime(decoded)===a.mime&&a.id==='sha256:'+await hash(decoded),'IMAGE_INTEGRITY');
+  ids.add(a.id);
+ }
+ const blockIds=new Set();let textUnits=0,runs=0,maxId=0;
+ for(const b of input.blocks){validateBlock(b,ids);check(!blockIds.has(b.id),'DUPLICATE_BLOCK_ID');blockIds.add(b.id);maxId=Math.max(maxId,Number(b.id.slice(1)));textUnits+=blockCost(b);runs+=runCount(b);check(textUnits<=E.textUnits&&runs<=E.runs,'MANUSCRIPT_LIMIT')}
+ if(!isOld)check(exact(input.editor,['nextBlockId'])&&Number.isSafeInteger(input.editor.nextBlockId)&&input.editor.nextBlockId>maxId&&input.editor.nextBlockId<=1000000,'BAD_EDITOR_ID_SEQUENCE');
+ return {maxId,textUnits,runs,imageBytes};
+}
+function createNewNovel(){
+ return {format:'ahako-novel',version:'1.1',title:'無題の小説',language:'und',source:{filename:'無題.novel.json',format:'editor',encoding:'utf-8'},blocks:[{id:'b000001',type:'paragraph',runs:[makeText()]}],assets:[],warnings:[],editor:{nextBlockId:2}};
+}
+async function openNovelEditor(input){
+ const stats=await validateNovelDocument(input),doc=clone(input);
+ if(doc.version==='1.0'){doc.version='1.1';doc.editor={nextBlockId:stats.maxId+1}}
+ return new NovelEditor(doc,stats);
+}
+class NovelEditor{
+ constructor(doc,stats){this.doc=doc;this.units=stats.textUnits;this.runs=stats.runs;this.imageBytes=stats.imageBytes;this.assets=new Set(doc.assets.map(a=>a.id));this.undoStack=[];this.redoStack=[];this.historyUnits=0;this.serial=0;this.dirty=false}
+ get blocks(){return this.doc.blocks}
+ get title(){return this.doc.title}
+ get canUndo(){return !!this.undoStack.length}
+ get canRedo(){return !!this.redoStack.length}
+ get history(){return {undo:this.undoStack.length,redo:this.redoStack.length,units:this.historyUnits}}
+ allocate(){const n=this.doc.editor.nextBlockId;check(n<=999999,'BLOCK_ID_EXHAUSTED');this.doc.editor.nextBlockId++;return 'b'+String(n).padStart(6,'0')}
+ #index(id){const i=this.blocks.findIndex(b=>b.id===id);check(i>=0,'BLOCK_NOT_FOUND');return i}
+ #trim(){while(this.undoStack.length>E.undo||this.historyUnits>E.undoUnits){const p=this.undoStack.shift();this.historyUnits-=p.cost}}
+ #commit(p,coalesce=null){
+  // Keep only local patches; assets never cloned into undo history.
+  for(const r of this.redoStack)this.historyUnits-=r.cost;this.redoStack=[];
+  const last=this.undoStack.at(-1),now=Date.now();
+  if(coalesce&&last?.key===coalesce&&p.kind==='splice'&&last.kind==='splice'&&now-last.time<1000&&p.index===last.index&&last.after.length===1&&p.after.length===1&&last.after[0].id===p.after[0].id){
+   this.historyUnits-=last.cost;last.after=p.after;last.time=now;last.cost=JSON.stringify([last.before,last.after]).length;this.historyUnits+=last.cost;
+  }else{p.key=coalesce;p.time=now;this.undoStack.push(p);this.historyUnits+=p.cost}
+  this.#trim();this.serial++;this.dirty=true;
+ }
+ #splice(index,remove,insert,key=null){
+  const old=this.blocks.slice(index,index+remove),next=clone(insert);
+  for(const b of next)validateBlock(b,this.assets);
+  const nu=this.units-old.reduce((n,b)=>n+blockCost(b),0)+next.reduce((n,b)=>n+blockCost(b),0),nr=this.runs-old.reduce((n,b)=>n+runCount(b),0)+next.reduce((n,b)=>n+runCount(b),0);
+  check(this.blocks.length-remove+next.length<=E.blocks&&nu<=E.textUnits&&nr<=E.runs,'MANUSCRIPT_LIMIT','原稿の上限を超えました。分割してください。');
+  if(JSON.stringify(old)===JSON.stringify(next))return false;
+  this.blocks.splice(index,remove,...next);this.units=nu;this.runs=nr;
+  this.#commit({kind:'splice',index,before:old,after:next,cost:JSON.stringify([old,next]).length},key);return true;
+ }
+ setTitle(title){check(str(title)&&title.length<=1024,'BAD_TITLE');if(title===this.title)return;const before=this.title;this.doc.title=title;this.#commit({kind:'title',before,after:title,cost:before.length+title.length})}
+ updateBlock(id,block,coalesce=null){check(block.id===id,'BLOCK_ID_CHANGE');return this.#splice(this.#index(id),1,[block],coalesce)}
+ editRun(id,i,run,coalesce=false){const b=clone(this.blocks[this.#index(id)]);check(i>=0&&i<b.runs.length,'RUN_NOT_FOUND');b.runs[i]=clone(run);return this.updateBlock(id,b,coalesce?'run:'+id+':'+i:null)}
+ insertRun(id,i,run){const b=clone(this.blocks[this.#index(id)]);check(Number.isInteger(i)&&i>=0&&i<=b.runs.length,'RUN_POSITION');b.runs.splice(i,0,clone(run));if(['blank','separator'].includes(b.type))b.type='paragraph';return this.updateBlock(id,b)}
+ removeRun(id,i){const b=clone(this.blocks[this.#index(id)]);check(i>=0&&i<b.runs.length,'RUN_NOT_FOUND');b.runs.splice(i,1);return this.updateBlock(id,b)}
+ rubyFromSelection(id,i,start,end,reading){
+  const b=clone(this.blocks[this.#index(id)]),r=b.runs[i];check(r?.kind==='text'&&Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&end>start&&end<=r.text.length&&str(reading)&&reading.trim(),'RUBY_SELECTION','文字を選択して読みを入力してください。');
+  const middle={kind:'ruby',text:r.text.slice(start,end),reading,marks:[...r.marks]},parts=[];
+  if(start)parts.push(makeText(r.text.slice(0,start),[...r.marks]));parts.push(middle);if(end<r.text.length)parts.push(makeText(r.text.slice(end),[...r.marks]));
+  b.runs.splice(i,1,...parts);return this.updateBlock(id,b);
+ }
+ changeType(id,type,level=1){const b=clone(this.blocks[this.#index(id)]);check(validTypes.includes(type),'BAD_BLOCK_TYPE');
+  // Deliberate no destructive conversion of text to invisible blank/separator.
+  check(!['blank','separator'].includes(type)||b.runs.length===0||b.runs.every(r=>r.kind==='text'&&r.text===''),'NONEMPTY_BLOCK','本文を失わないため、文字のある段落を空行・区切り線へ変更できません。');
+  delete b.level;delete b.marker;b.type=type;
+  if(type==='heading')b.level=level;if(type==='list-item')b.marker='•';return this.updateBlock(id,b)}
+ insertBlocks(afterId,blocks){
+  check(Array.isArray(blocks)&&blocks.length>0&&blocks.length<=10000,'BAD_INSERT');
+  const index=afterId===null?0:this.#index(afterId)+1;
+  const start=this.doc.editor.nextBlockId;check(start+blocks.length<=1000000,'BLOCK_ID_EXHAUSTED');const next=blocks.map((b,i)=>({...clone(b),id:'b'+String(start+i).padStart(6,'0')}));this.#splice(index,0,next);this.doc.editor.nextBlockId=start+blocks.length;return next.map(b=>b.id)
+ }
+ addParagraph(afterId,text=''){return this.insertBlocks(afterId,[{type:'paragraph',runs:[makeText(text)]}])[0]}
+ addHeading(afterId,text='新しい章',level=1){return this.insertBlocks(afterId,[{type:'heading',level,runs:[makeText(text)]}])[0]}
+ pasteParagraphs(afterId,text){check(str(text)&&text.length<=E.textUnits,'BAD_PASTE');return this.insertBlocks(afterId,text.replace(/\r\n?/g,'\n').split('\n').map(t=>t===''?{type:'blank',runs:[]}:{type:'paragraph',runs:[makeText(t)]}))}
+ plainWindow(anchor){
+  let i=this.#index(anchor);if(this.blocks[i].type==='heading')i++;
+  check(plainBlock(this.blocks[i]),'RICH_BLOCK','装飾や画像のある段落は個別に編集してください。');
+  let start=i,end=i+1;
+  while(start>0&&i-start<250&&plainBlock(this.blocks[start-1]))start--;
+  while(end<this.blocks.length&&end-start<500&&plainBlock(this.blocks[end]))end++;
+  const rows=this.blocks.slice(start,end);
+  return {ids:rows.map(b=>b.id),text:rows.map(plainLine).join('\n')};
+ }
+ replacePlainWindow(window,text){
+  check(window&&Array.isArray(window.ids)&&window.ids.length>0&&str(text)&&text.length<=E.textUnits,'BAD_PLAIN_EDIT');
+  const start=this.#index(window.ids[0]),old=this.blocks.slice(start,start+window.ids.length);
+  check(old.length===window.ids.length&&old.every((b,i)=>b.id===window.ids[i]&&plainBlock(b))&&old.map(plainLine).join('\n')===window.text,'STALE_PLAIN_WINDOW','他の編集が反映されています。本文を再取得してください。');
+  const lines=text.replace(/\r\n?/g,'\n').split('\n');check(lines.length<=10000,'BAD_INSERT');
+  if(lines.join('\n')===window.text)return old[0].id;
+  const before=old.map(plainLine);let prefix=0,suffix=0;
+  while(prefix<Math.min(before.length,lines.length)&&before[prefix]===lines[prefix])prefix++;
+  while(suffix<Math.min(before.length,lines.length)-prefix&&before[before.length-1-suffix]===lines[lines.length-1-suffix])suffix++;
+  const changed=lines.slice(prefix,lines.length-suffix),oldMiddle=old.slice(prefix,old.length-suffix);let nextId=this.doc.editor.nextBlockId;
+  const next=changed.map((line,i)=>{const id=oldMiddle[i]?.id||'b'+String(nextId++).padStart(6,'0');return line===''?{id,type:'blank',runs:[]}:{id,type:'paragraph',runs:[makeText(line)]}});
+  check(nextId<=1000000,'BLOCK_ID_EXHAUSTED');
+  this.#splice(start+prefix,oldMiddle.length,next);this.doc.editor.nextBlockId=nextId;
+  return this.blocks[start]?.id||null;
+ }
+ removeBlock(id){return this.#splice(this.#index(id),1,[])}
+ moveBlock(id,delta){check(delta===1||delta===-1,'BAD_MOVE');const i=this.#index(id),j=i+delta;if(j<0||j>=this.blocks.length)return false;return this.#splice(Math.min(i,j),2,[this.blocks[Math.max(i,j)],this.blocks[Math.min(i,j)]])}
+ async registerImage(data){
+  const bytes=data instanceof Uint8Array?data:new Uint8Array(data);check(bytes.length>0&&bytes.length<=E.image,'IMAGE_SIZE','画像は4MBまでです。');const mime=validImageMime(bytes);check(mime,'IMAGE_TYPE','PNG・JPEG・GIF・WebPに対応しています。');
+  const id='sha256:'+await hash(bytes);if(this.assets.has(id))return id;
+  check(this.imageBytes+bytes.length<=E.images,'IMAGE_TOTAL_LIMIT','画像の合計上限は12MBです。');
+  this.doc.assets.push({id,mime,byteLength:bytes.length,dataBase64:b64(bytes)});this.assets.add(id);this.imageBytes+=bytes.length;
+  return id
+ }
+ async insertImage(id,data,alt='挿絵'){
+  this.#index(id);check(str(alt),'BAD_IMAGE_ALT');const asset=await this.registerImage(data);const b=this.blocks[this.#index(id)];this.insertRun(id,b.runs.length,{kind:'image',assetId:asset,alt,target:''});return asset
+ }
+ #apply(p,inverse){
+  if(p.kind==='title'){this.doc.title=inverse?p.before:p.after;return}
+  const remove=inverse?p.after:p.before,add=inverse?p.before:p.after;
+  this.blocks.splice(p.index,remove.length,...add);
+  this.units+=add.reduce((n,b)=>n+blockCost(b),0)-remove.reduce((n,b)=>n+blockCost(b),0);
+  this.runs+=add.reduce((n,b)=>n+runCount(b),0)-remove.reduce((n,b)=>n+runCount(b),0);
+ }
+ undo(){const p=this.undoStack.pop();if(!p)return false;this.#apply(p,true);this.redoStack.push(p);this.serial++;this.dirty=true;return true}
+ redo(){const p=this.redoStack.pop();if(!p)return false;this.#apply(p,false);this.undoStack.push(p);this.serial++;this.dirty=true;return true}
+ clearHistory(){this.undoStack=[];this.redoStack=[];this.historyUnits=0;const used=new Set(this.blocks.flatMap(b=>b.runs.filter(r=>r.kind==='image'&&r.assetId).map(r=>r.assetId)));this.doc.assets=this.doc.assets.filter(a=>used.has(a.id));this.assets=new Set(this.doc.assets.map(a=>a.id));this.imageBytes=this.doc.assets.reduce((n,a)=>n+a.byteLength,0)}
+ exportDocument(){const out=clone(this.doc);const used=new Set(out.blocks.flatMap(b=>b.runs.filter(r=>r.kind==='image'&&r.assetId).map(r=>r.assetId)));out.assets=out.assets.filter(a=>used.has(a.id));return out}
+}
+
+return {validateNovelDocument,EDIT_LIMITS};})();
+const Reader=(()=>{// AH-02-03: bounded cursor-based reading pagination, no writing/publishing.
+// Browser view supplies an actual layout-fit predicate; no character count is
+// claimed to match a rendered page. All cursors are logical manuscript positions.
+const READER_LIMITS=Object.freeze({candidateUnits:1800,history:300,imagePixels:16000000});
+const ck=(v,c)=>{if(!v)throw Object.assign(new Error(c),{code:c})};
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
+const startCursor=()=>({b:0,r:0,o:0});
+const cursor=(b,r=0,o=0)=>({b,r,o});
+const equalCursor=(a,b)=>a.b===b.b&&a.r===b.r&&a.o===b.o;
+const isText=r=>r?.kind==='text'||r?.kind==='link';
+const isEmpty=r=>isText(r)&&!r.text.length;
+const specialBlock=b=>b.type==='separator'||!b.runs.length||b.runs.every(isEmpty);
+const blockKind=b=>b.type==='separator'?'separator':'blank';
+function getSegment(cache,doc,b,r){
+ const run=doc.blocks[b].runs[r],key=b+':'+r;
+ if(cache.key!==key){cache.key=key;cache.seg=segmenter?.segment(run.text)||null}
+ return cache.seg;
+}
+function pointAt(text,o,seg){if(seg){const s=seg.containing(o);return s?{start:s.index,end:s.index+s.segment.length}:null}const n=text.codePointAt(o);return n===undefined?null:{start:o,end:o+(n>0xffff?2:1)}}
+function pointBefore(text,o,seg){if(seg){const s=seg.containing(o-1);return s?{start:s.index,end:s.index+s.segment.length}:null}let n=o-1;if(n>0&&/[\uDC00-\uDFFF]/.test(text[n])&&/[\uD800-\uDBFF]/.test(text[n-1]))n--;return {start:n,end:o}}
+function nextUnit(doc,pos,cache={}){
+ let {b,r,o}=pos;
+ while(b<doc.blocks.length){
+  const block=doc.blocks[b];
+  if(specialBlock(block)){return {kind:blockKind(block),b,r:-1,from:cursor(b),to:cursor(b+1)}}
+  if(r>=block.runs.length){b++;r=0;o=0;continue}
+  const run=block.runs[r];
+  if(isText(run)){if(o>=run.text.length){r++;o=0;continue}const p=pointAt(run.text,o,getSegment(cache,doc,b,r));ck(p&&p.start===o,'BAD_READER_CURSOR');return {kind:'text',b,r,start:p.start,end:p.end,from:cursor(b,r,o),to:p.end===run.text.length?cursor(b,r+1):cursor(b,r,p.end)}}
+  const kind=run.kind==='page-break'?'break':run.kind;
+  return {kind,b,r,from:cursor(b,r),to:cursor(b,r+1)};
+ }
+ return null;
+}
+function previousUnit(doc,pos,cache={}){
+ let {b,r,o}=pos;
+ if(b>=doc.blocks.length){b=doc.blocks.length;r=0;o=0}
+ while(b>=0){
+  const block=doc.blocks[b];
+  // A canonical block start excludes that block. Empty blocks are recovered
+  // only when stepping from the subsequent block, not their own start.
+  if(r===0&&o===0){b--;if(b<0)return null;r=doc.blocks[b].runs.length;o=0;
+   if(specialBlock(doc.blocks[b]))return {kind:blockKind(doc.blocks[b]),b,r:-1,from:cursor(b),to:cursor(b+1)};
+   continue;}
+  if(specialBlock(block))return {kind:blockKind(block),b,r:-1,from:cursor(b),to:cursor(b+1)};
+  if(o>0&&r<block.runs.length){const run=block.runs[r],p=pointBefore(run.text,o,getSegment(cache,doc,b,r));ck(p&&p.end===o,'BAD_READER_CURSOR');return {kind:'text',b,r,start:p.start,end:p.end,from:cursor(b,r,p.start),to:cursor(b,r,o)}}
+  if(r>0){r--;const run=block.runs[r];if(isText(run)){o=run.text.length;if(!o)continue;continue}
+   return {kind:run.kind==='page-break'?'break':run.kind,b,r,from:cursor(b,r),to:cursor(b,r+1)};
+  }
+ }
+ return null;
+}
+function normalizeCursor(doc,pos){
+ const p=nextUnit(doc,pos);return p?p.from:cursor(doc.blocks.length);
+}
+function skipBreaks(doc,pos,direction=1){
+ const get=direction===1?nextUnit:previousUnit;let x=get(doc,pos);
+ while(x?.kind==='break'){pos=direction===1?x.to:x.from;x=get(doc,pos)}
+ return x?direction===1?x.from:x.to:direction===1?cursor(doc.blocks.length):startCursor();
+}
+function forwardCandidate(doc,pos,max=READER_LIMITS.candidateUnits){
+ ck(Number.isInteger(max)&&max>0&&max<=READER_LIMITS.candidateUnits,'BAD_LIMIT');
+ const units=[],cache={};let p=normalizeCursor(doc,pos);
+ while(units.length<max){
+  const u=nextUnit(doc,p,cache);if(!u)break;
+  if(u.kind==='break'){if(units.length)break;p=u.to;continue}
+  if(u.kind==='image'){if(units.length)break;return {kind:'image',units:[u],start:u.from,end:normalizeCursor(doc,u.to)}}
+  units.push(u);p=u.to;
+ }
+ return {kind:units.length?'text':'end',units,start:units[0]?.from||normalizeCursor(doc,p),end:normalizeCursor(doc,p)};
+}
+function backwardCandidate(doc,pos,max=READER_LIMITS.candidateUnits){
+ ck(Number.isInteger(max)&&max>0&&max<=READER_LIMITS.candidateUnits,'BAD_LIMIT');
+ const units=[],cache={};let p=pos;
+ while(units.length<max){
+  const u=previousUnit(doc,p,cache);if(!u)break;
+  if(u.kind==='break'){if(units.length)break;p=u.from;continue}
+  if(u.kind==='image'){if(units.length)break;return {kind:'image',units:[u],start:u.from,end:normalizeCursor(doc,u.to)}}
+  units.push(u);p=u.from;
+ }
+ units.reverse();return {kind:units.length?'text':'end',units,start:units[0]?.from||startCursor(),end:units.length?normalizeCursor(doc,units.at(-1).to):startCursor()};
+}
+// Fit prefix/suffix. Binary search uses bounded DOM measurement supplied by
+// the reader. A single oversize atomic unit must stay readable (scroll fallback).
+function fitCount(units,fits,reverse=false){
+ if(!units.length)return 0;const slice=n=>reverse?units.slice(units.length-n):units.slice(0,n);
+ if(fits(units))return units.length;
+ if(!fits(slice(1)))return 1;
+ let lo=1,hi=units.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(fits(slice(mid)))lo=mid;else hi=mid-1}return lo;
+}
+function paginateForward(doc,pos,fits,max){
+ const c=forwardCandidate(doc,pos,max);if(c.kind!=='text')return c;
+ const count=fitCount(c.units,fits),units=c.units.slice(0,count);
+ return {kind:'text',units,start:units[0].from,end:normalizeCursor(doc,units.at(-1).to)};
+}
+function paginateBackward(doc,pos,fits,max){
+ const c=backwardCandidate(doc,pos,max);if(c.kind!=='text')return c;
+ const count=fitCount(c.units,fits,true),units=c.units.slice(-count);
+ return {kind:'text',units,start:units[0].from,end:normalizeCursor(doc,units.at(-1).to)};
+}
+// Merge adjacent grapheme units into fragments, preserving original run marks
+// and ruby. Each block spans only the portion shown on this page.
+function groupUnits(doc,units){
+ const blocks=[];let b=null,fr=null;
+ for(const u of units){
+  if(!b||b.index!==u.b){const source=doc.blocks[u.b];b={index:u.b,id:source.id,type:source.type,level:source.level,marker:source.marker,continued:u.r>0||(u.start||0)>0,fragments:[]};blocks.push(b);fr=null}
+  if(u.kind==='text'){
+   if(fr?.kind==='text'&&fr.run===u.r&&fr.end===u.start)fr.end=u.end;
+   else{fr={kind:'text',run:u.r,start:u.start,end:u.end};b.fragments.push(fr)}
+  }else{fr={kind:u.kind,run:u.r};b.fragments.push(fr)}
+ }
+ return blocks.map(block=>({...block,fragments:block.fragments.map(f=>f.kind==='text'?{...f,text:doc.blocks[block.index].runs[f.run].text.slice(f.start,f.end),marks:doc.blocks[block.index].runs[f.run].marks,link:doc.blocks[block.index].runs[f.run].kind==='link'}:f.run>=0?{...f,value:doc.blocks[block.index].runs[f.run]}:f)}));
+}
+// Header-only dimension guard: no SVG, no remote retrieval. Unsupported or
+// unreasonably large raster dimensions are rendered as a placeholder.
+function rasterDimensions(bytes,mime){
+ const b=bytes,d=new DataView(b.buffer,b.byteOffset,b.byteLength);let width=0,height=0;
+ try{
+  if(mime==='image/png'&&b.length>=24){width=d.getUint32(16);height=d.getUint32(20)}
+  else if(mime==='image/gif'&&b.length>=10){width=d.getUint16(6,true);height=d.getUint16(8,true)}
+  else if(mime==='image/jpeg'){
+   let i=2;while(i+3<b.length){if(b[i++]!==255)break;while(b[i]===255)i++;const marker=b[i++];if(marker===0xda||marker===0xd9)break;const len=d.getUint16(i);if(len<2||i+len>b.length)break;if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker)&&len>=7){height=d.getUint16(i+3);width=d.getUint16(i+5);break}i+=len}
+  }else if(mime==='image/webp'&&b.length>=30){
+   const tag=String.fromCharCode(...b.subarray(12,16));
+   if(tag==='VP8X'){width=1+b[24]+(b[25]<<8)+(b[26]<<16);height=1+b[27]+(b[28]<<8)+(b[29]<<16)}
+   else if(tag==='VP8 '&&b[23]===0x9d&&b[24]===1&&b[25]===0x2a){width=d.getUint16(26,true)&0x3fff;height=d.getUint16(28,true)&0x3fff}
+   else if(tag==='VP8L'&&b[20]===0x2f){const v=d.getUint32(21,true);width=(v&0x3fff)+1;height=((v>>>14)&0x3fff)+1}
+  }
+ }catch{return null}
+ return width>0&&height>0&&width<=8192&&height<=8192&&width*height<=READER_LIMITS.imagePixels?{width,height}:null;
+}
+
+return {READER_LIMITS,startCursor,equalCursor,nextUnit,previousUnit,normalizeCursor,skipBreaks,forwardCandidate,backwardCandidate,paginateForward,paginateBackward,groupUnits,rasterDimensions};})();
+const Prefs=(()=>{// Local reader preferences and bounded continuous reading sections.
+const PREF_DEFAULTS=Object.freeze({mode:'vertical',flow:'scroll',font:18,margin:24,line:1.85,theme:'paper',blank:1,ruby:'normal',caption:true});
+const SCROLL_LIMITS=Object.freeze({blocks:3000,text:150000,runs:9000,images:12});
+function normalizePrefs(x={}){
+ const n=(k,min,max,step)=>{const v=x?.[k];return typeof v==='number'&&Number.isFinite(v)?Number((Math.round(Math.max(min,Math.min(max,v))/step)*step).toFixed(2)):PREF_DEFAULTS[k]};
+ return {mode:['vertical','horizontal'].includes(x?.mode)?x.mode:PREF_DEFAULTS.mode,flow:['scroll','page'].includes(x?.flow)?x.flow:PREF_DEFAULTS.flow,font:n('font',12,32,1),margin:n('margin',8,64,2),line:n('line',1.2,2.6,.05),theme:['paper','white','dark','sepia'].includes(x?.theme)?x.theme:PREF_DEFAULTS.theme,blank:[.35,.65,1].includes(x?.blank)?x.blank:1,ruby:['normal','large','off'].includes(x?.ruby)?x.ruby:'normal',caption:typeof x?.caption==='boolean'?x.caption:true};
+}
+function scrollSections(doc,lim=SCROLL_LIMITS){
+ let sections=[],a=0,c={blocks:0,text:0,runs:0,images:0};
+ for(let b=0;b<doc.blocks.length;b++){
+  const runs=doc.blocks[b].runs,cost={blocks:1,text:runs.reduce((s,r)=>s+(r.text?.length||0)+(r.reading?.length||0)+(r.alt?.length||0),0),runs:runs.length,images:runs.filter(r=>r.kind==='image').length};
+  if(Object.keys(c).some(k=>cost[k]>lim[k]))return null; // pathological single block: use bounded paged reader
+  if(Object.keys(c).some(k=>cost[k]+c[k]>lim[k])){sections.push({start:a,end:b});a=b;c={blocks:0,text:0,runs:0,images:0}}
+  for(const k of Object.keys(c))c[k]+=cost[k];
+ }
+ if(a<doc.blocks.length)sections.push({start:a,end:doc.blocks.length});
+ return sections;
+}
+function sectionFor(sections,b){let lo=0,hi=sections.length-1;while(lo<=hi){let m=(lo+hi)>>1;if(b<sections[m].start)hi=m-1;else if(b>=sections[m].end)lo=m+1;else return m}return Math.max(0,Math.min(sections.length-1,lo))}
+function normalizeSaved(doc,p){
+ if(!p||typeof p!=='object'||!Number.isInteger(p.b)||p.b<0||p.b>=doc.blocks.length)return null;
+ const block=doc.blocks[p.b];if(p.id!==block.id)return null;
+ const r=Number.isInteger(p.r)&&p.r>=0&&p.r<block.runs.length?p.r:0,run=block.runs[r];
+ const o=Number.isInteger(p.o)&&p.o>=0&&p.o<=(run?.text?.length||0)?p.o:0;
+ const fraction=typeof p.fraction==='number'&&Number.isFinite(p.fraction)?Math.max(0,Math.min(.999,p.fraction)):0;
+ return {b:p.b,r,o,fraction,id:block.id};
+}
+function recordPosition(doc,p){return normalizeSaved(doc,{...p,id:doc.blocks[p.b]?.id})}
+
+return {PREF_DEFAULTS,SCROLL_LIMITS,normalizePrefs,scrollSections,sectionFor,normalizeSaved,recordPosition};})();
+const Nav=(()=>{// AH-02-05: document-local table of contents and user-created bookmarks.
+// No manuscript mutation and no automatic inference of headings.
+const NAV_LIMITS=Object.freeze({tocPage:40,marks:100,books:50,label:80});
+function tocEntries(doc){
+ const headings=doc.blocks.flatMap((b,i)=>b.type==='heading'?[{b:i,id:b.id,level:b.level||1,label:b.runs.map(r=>r.kind==='image'?(r.alt||''):(r.text||'')).join('').trim().slice(0,400)||'無題の見出し'}]:[]);
+ const ref=doc.source?.epub?.toc;if(!ref?.length)return headings;
+ const byId=new Map(doc.blocks.map((b,i)=>[b.id,i])),entries=ref.flatMap(x=>byId.has(x.blockId)?[{b:byId.get(x.blockId),id:x.blockId,level:x.level,label:x.label}]:[]),used=new Set(entries.map(x=>x.id));
+ return [...entries,...headings.filter(x=>!used.has(x.id))].sort((a,b)=>a.b-b.b);
+}
+function tocPage(entries,query='',page=0){
+ const q=String(query).trim().toLocaleLowerCase(),list=q?entries.filter(e=>e.label.toLocaleLowerCase().includes(q)):entries,total=list.length,pages=Math.max(1,Math.ceil(total/NAV_LIMITS.tocPage));
+ page=Math.min(pages-1,Math.max(0,Number.isInteger(page)?page:0));return {entries:list.slice(page*NAV_LIMITS.tocPage,(page+1)*NAV_LIMITS.tocPage),total,page,pages};
+}
+function cleanLabel(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,NAV_LIMITS.label):''}
+function cleanBookmarks(doc,records,normalizeSaved){
+ if(!Array.isArray(records))return [];
+ const seen=new Set(),out=[];for(const item of records.slice(0,NAV_LIMITS.marks)){
+  if(!item||typeof item.id!=='string'||!/^m-[a-z0-9-]{1,80}$/.test(item.id)||seen.has(item.id))continue;
+  const pos=normalizeSaved(doc,item.pos);if(!pos)continue;
+  const r=doc.blocks[pos.b].runs[pos.r];if(pos.o>0&&r?.kind!=='text'&&r?.kind!=='link')pos.o=0;
+  if(pos.o>0&&r?.text){if(typeof Intl.Segmenter==='function')pos.o=new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(r.text).containing(pos.o)?.index??(pos.o===r.text.length?pos.o:0);else if(/[\uDC00-\uDFFF]/.test(r.text[pos.o]||''))pos.o--}
+  seen.add(item.id);out.push({id:item.id,label:cleanLabel(item.label)||'本文位置 '+(pos.b+1),pos,at:Number.isFinite(item.at)?item.at:0});
+ }return out;
+}
+function makeBookmark(doc,pos,label,id,normalizeSaved,at=Date.now()){
+ const list=cleanBookmarks(doc,[{id,pos,label,at}],normalizeSaved);if(!list.length)throw Error('しおりの位置が無効です。');return list[0];
+}
+function updateBookmarkStore(stored,key,marks,at=Date.now()){
+ const source=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+ const out=Object.fromEntries(Object.entries(source).filter(([k,v])=>/^[a-f0-9]{64}$/.test(k)&&v&&Array.isArray(v.marks)&&Number.isFinite(v.at)).map(([k,v])=>[k,{at:v.at,marks:v.marks.slice(0,NAV_LIMITS.marks)}]));
+ if(!/^[a-f0-9]{64}$/.test(key))throw Error('原稿の識別情報がありません。');
+ if(marks.length){if(!out[key]&&Object.keys(out).length>=NAV_LIMITS.books)throw Error('しおりの保存対象は50原稿までです。');out[key]={at,marks:marks.slice(0,NAV_LIMITS.marks)}}else delete out[key];
+ return Object.fromEntries(Object.entries(out).sort((a,b)=>b[1].at-a[1].at).slice(0,NAV_LIMITS.books));
+}
+
+return {NAV_LIMITS,tocEntries,tocPage,cleanLabel,cleanBookmarks,makeBookmark,updateBookmarkStore};})();
+const $=id=>document.getElementById(id),body=$('body');
+let doc=null,page=null,mode='vertical',flow='scroll',history=[],busy=false,assetMap=new Map(),imageURLs=[],resizeTimer=null,gesture=null,sections=[],sectionIndex=0,scrollNodes=[],anchor=null,fileKey=null,saveTimer=null,layoutTimer=null,layoutAnchor=null,scrollLock=false;
+const PREF_KEY='ahako-novel-prefs:1',POS_KEY='ahako-novel-positions:1',MARK_KEY='ahako-novel-bookmarks:1';
+let volume=null,volumePart=0;
+let toc=[],tocIndex=0,marks=[],markIndex=0,navTab='toc',viewer=null,zoom=1;
+let localOK=true,memory={},unsavedKeys=new Set();
+function readLocal(k){if(unsavedKeys.has(k))return memory[k];try{const v=localStorage.getItem(k);return v?JSON.parse(v):memory[k]}catch{localOK=false;return memory[k]}}
+function writeLocal(k,v){memory[k]=v;try{localStorage.setItem(k,JSON.stringify(v));unsavedKeys.delete(k);localOK=true;return true}catch{unsavedKeys.add(k);localOK=false;return false}}
+let prefs=Prefs.normalizePrefs(readLocal(PREF_KEY));mode=prefs.mode;flow=prefs.flow;
+const add=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+function say(message){$('status').textContent=message||'';$('status').hidden=!message}
+function releaseImage(){if(viewer)closeImage();for(const u of imageURLs)URL.revokeObjectURL(u);imageURLs=[]}
+function applyPrefs(){
+ const app=$('app');app.dataset.theme=prefs.theme;app.dataset.ruby=prefs.ruby;app.dataset.caption=prefs.caption?'on':'off';$('rubySetting').value=prefs.ruby;$('captionSetting').value=prefs.caption?'on':'off';app.style.setProperty('--ruby-size',prefs.ruby==='large'?'.65em':'.48em');document.body?.style?.setProperty('--surround',({paper:'#e9ebe5',white:'#ededed',sepia:'#e0d5bb',dark:'#191c1d'})[prefs.theme]);
+ for(const [k,v] of Object.entries({'--font':prefs.font+'px','--margin':prefs.margin+'px','--leading':prefs.line,'--blank':prefs.blank}))app.style.setProperty(k,String(v));
+ for(const k of ['font','margin','line','theme','blank'])$(k).value=String(prefs[k]);
+ $('fontOut').textContent=prefs.font+'px';$('marginOut').textContent=prefs.margin+'px';$('lineOut').textContent=prefs.line.toFixed(2);
+}
+function actualFlow(){return flow==='scroll'&&sections!==null?'scroll':'page'}
+function setModeCss(){
+ body.className='pagebody '+mode;$('paper').dataset.mode=mode;
+ for(const m of ['vertical','horizontal']){$(m).className=mode===m?'active':'';$(m).setAttribute('aria-pressed',String(mode===m))}
+ for(const [id,m] of [['scrollMode','scroll'],['pageMode','page']]){$(id).className=actualFlow()===m?'active':'';$(id).setAttribute('aria-pressed',String(actualFlow()===m))}
+ $('hint').textContent=actualFlow()==='scroll'?(mode==='vertical'?'縦書き：右から左へ読む（横スクロール）':'横書き：上から下へ読む（縦スクロール）'):(mode==='vertical'?'縦書き：左ボタン・右スワイプで次へ':'横書き：右ボタン・左スワイプで次へ');
+}
+function makeTextBlock(b){
+ if(b.type==='separator'){const hr=add('hr');hr.className='separator';return hr}
+ const tag=b.type==='heading'?'h'+b.level:b.type==='quote'?'blockquote':b.type==='code'?'pre':'p',node=add(tag);
+ node.dataset.block=b.id;
+ if(b.fragments[0]?.kind==='blank'){node.className='blank';node.textContent='　';return node}
+ if(b.type==='list-item'&&!b.continued){const marker=add('span',(b.marker||'•')+' ');marker.className='list-marker';node.append(marker)}
+ for(const f of b.fragments){
+  let e;if(f.kind==='ruby'){e=add('ruby',f.value.text);e.append(add('rt',f.value.reading))}else if(f.kind==='text'){e=add('span',f.text);if(f.link)e.className='link-ref'}else continue;
+  for(const m of f.marks||f.value?.marks||[]){const wrap=add({bold:'strong',italic:'em',underline:'u',code:'code'}[m]);wrap.append(e);e=wrap}
+  node.append(e)
+ }
+ return node;
+}
+function renderText(units){body.replaceChildren();body.className='pagebody '+mode;for(const b of Reader.groupUnits(doc,units))body.append(makeTextBlock(b))}
+function inside(){
+ const rect=body.getBoundingClientRect(),tol=2;
+ if(body.scrollWidth>body.clientWidth+tol||body.scrollHeight>body.clientHeight+tol)return false;
+ for(const c of body.children){const r=c.getBoundingClientRect();if(r.left<rect.left-tol||r.right>rect.right+tol||r.top<rect.top-tol||r.bottom>rect.bottom+tol)return false}
+ return true;
+}
+function fits(units){renderText(units);return inside()}
+function makeImage(r,continuous=false){
+ const asset=assetMap.get(r.assetId),wrap=add('div');wrap.className=continuous?'scroll-image':'imgpage';if(continuous)wrap.style.maxHeight=Math.max(60,body.clientHeight*.85)+'px';let shown=false;
+ if(asset){try{const bytes=Uint8Array.from(atob(asset.dataBase64),x=>x.charCodeAt(0));const dim=Reader.rasterDimensions(bytes,asset.mime);if(dim){const url=URL.createObjectURL(new Blob([bytes],{type:asset.mime}));imageURLs.push(url);const img=add('img');img.alt=r.alt||'挿絵';img.width=dim.width;img.height=dim.height;img.style.maxHeight=Math.max(40,body.clientHeight*(continuous?.75:1)-36)+'px';img.src=url;if(continuous){img.loading='lazy';img.decoding='async'}const open=add('button');open.type='button';open.className='image-open';open.setAttribute('aria-label','挿絵を拡大：'+(r.alt||'画像'));open.onclick=()=>openImage(url,dim,r.alt,open);open.append(img);img.onerror=()=>{wrap.replaceChildren();const a=add('div','［挿絵を表示できません］ '+(r.alt||''));a.className='image-placeholder';wrap.append(a)};wrap.append(open);shown=true}}catch{}}
+ if(!shown){const a=add('div','［挿絵：'+(r.alt||'画像')+'］ '+(asset?'未対応の画像サイズ・形式':'参照のみ（外部取得しません）'));a.className='image-placeholder';wrap.append(a)}
+ else if(r.alt){const c=add('div',r.alt);c.className='image-caption';wrap.append(c)}return wrap;
+}
+function renderImage(p){const u=p.units[0],r=doc.blocks[u.b].runs[u.r];body.replaceChildren();body.className='pagebody horizontal';body.append(makeImage(r))}
+function show(p){releaseImage();page=p;body.className='pagebody '+mode;if(p.kind==='image')renderImage(p);else if(p.kind==='text'){renderText(p.units);if(!inside())body.classList.add('overflow')}else{body.replaceChildren();body.append(add('div','本文がありません。'))}anchor=Prefs.recordPosition(doc,p.start);update()}
+function renderPage(pos,reverse=false){scrollNodes=[];releaseImage();const p=reverse?Reader.paginateBackward(doc,pos,fits):Reader.paginateForward(doc,pos,fits);show(p)}
+function makeScrollBlock(b,i){
+ const wrap=add('div');wrap.className='scroll-block';wrap.dataset.index=String(i);
+ const base={id:b.id,type:b.type,level:b.level,marker:b.marker,continued:false};
+ const fragments=[];let continued=false;
+ function flush(){if(!fragments.length)return;wrap.append(makeTextBlock({...base,continued,fragments:fragments.splice(0)}));continued=true}
+ if(b.type==='separator'){wrap.append(makeTextBlock({...base,fragments:[]}));return wrap}
+ for(const r of b.runs){
+  if(r.kind==='image'){flush();wrap.append(makeImage(r,true));continued=true}
+  else if(r.kind==='page-break'){flush();const mark=add('hr');mark.className='separator';wrap.append(mark);continued=true}
+  else if(r.kind==='ruby')fragments.push({kind:'ruby',value:r});
+  else if(r.text)fragments.push({kind:'text',text:r.text,marks:r.marks,link:r.kind==='link'});
+ }
+ flush();if(!wrap.children.length)wrap.append(makeTextBlock({...base,fragments:[{kind:'blank'}]}));return wrap;
+}
+function renderScroll(pos){
+ releaseImage();page=null;body.replaceChildren();body.className='pagebody '+mode+' continuous';scrollNodes=[];
+ if(!doc.blocks.length){body.append(add('div','本文がありません。'));anchor=null;update();return}
+ sectionIndex=Prefs.sectionFor(sections,pos.b);const sec=sections[sectionIndex],fragment=document.createDocumentFragment();
+ for(let b=sec.start;b<sec.end;b++){const node=makeScrollBlock(doc.blocks[b],b);scrollNodes.push(node);fragment.append(node)}
+ body.append(fragment);scrollLock=true;body.scrollTop=0;body.scrollLeft=0;restoreScroll(pos);scrollLock=false;anchor=Prefs.recordPosition(doc,pos);update();
+}
+function blockSpan(r){return mode==='vertical'?r.right-r.left:r.bottom-r.top}
+function blockDelta(r,v){return mode==='vertical'?r.right-v.right:r.top-v.top}
+function restoreScroll(pos){
+ const node=scrollNodes[pos.b-(sections[sectionIndex]?.start||0)];if(!node)return;
+ const r=node.getBoundingClientRect(),v=body.getBoundingClientRect(),frac=pos.fraction||0;
+ const d=blockDelta(r,v)+(mode==='vertical'?-1:1)*frac*blockSpan(r);
+ if(mode==='vertical')body.scrollLeft+=d;else body.scrollTop+=d;
+}
+function captureScroll(){
+ if(!scrollNodes.length)return anchor;
+ const v=body.getBoundingClientRect();let lo=0,hi=scrollNodes.length-1;
+ // First block crossing the reading edge, in manuscript order.
+ while(lo<hi){const mid=(lo+hi)>>1,r=scrollNodes[mid].getBoundingClientRect(),passed=mode==='vertical'?r.left>=v.right-.5:r.bottom<=v.top+.5;if(passed)lo=mid+1;else hi=mid}
+ const r=scrollNodes[lo].getBoundingClientRect(),b=sections[sectionIndex].start+lo,span=blockSpan(r),fraction=span?Math.max(0,Math.min(.999,mode==='vertical'?(r.right-v.right)/span:(v.top-r.top)/span)):0;
+ return Prefs.recordPosition(doc,{b,r:0,o:0,fraction});
+}
+function current(){return actualFlow()==='scroll'?captureScroll():anchor}
+function pageCursor(pos){
+ if(!pos)return Reader.startCursor();if(!pos.fraction||pos.r||pos.o)return {b:pos.b,r:pos.r||0,o:pos.o||0};
+ // Approximate within a long paragraph; snap to a legal grapheme boundary.
+ const runs=doc.blocks[pos.b].runs,weight=r=>r.kind==='text'||r.kind==='link'?r.text.length:1;let n=Math.floor(runs.reduce((a,r)=>a+weight(r),0)*pos.fraction);
+ for(let r=0;r<runs.length;r++){const run=runs[r],w=weight(run);if(n<w){if(run.kind!=='text'&&run.kind!=='link')return {b:pos.b,r,o:0};let o=n;if(typeof Intl.Segmenter==='function'){o=new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(run.text).containing(n)?.index||0}else if(o>0&&/[\uDC00-\uDFFF]/.test(run.text[o]))o--;return {b:pos.b,r,o}}n-=w}
+ return {b:pos.b,r:0,o:0};
+}
+function scrollPosition(pos){
+ if(!pos)return {b:0,r:0,o:0,fraction:0};
+ if(pos.fraction||(!pos.r&&!pos.o))return pos;
+ const runs=doc.blocks[pos.b]?.runs||[],w=r=>r.kind==='text'||r.kind==='link'?r.text.length:1,total=runs.reduce((a,r)=>a+w(r),0);
+ return {...pos,fraction:total?Math.min(.999,(runs.slice(0,pos.r).reduce((a,r)=>a+w(r),0)+pos.o)/total):0};
+}
+function renderAt(pos,reverse=false){
+ if(!doc)return;setModeCss();if(actualFlow()==='scroll')renderScroll(scrollPosition(pos));else renderPage(pageCursor(pos),reverse);
+}
+function canNext(){return !!(doc&&page&&Reader.nextUnit(doc,Reader.skipBreaks(doc,page.end,1)))}
+function canPrev(){return !!(doc&&page&&Reader.previousUnit(doc,Reader.skipBreaks(doc,page.start,-1)))}
+function update(){
+ const n=doc?.blocks.length||0,continuous=actualFlow()==='scroll',multiple=continuous&&((sections?.length||0)>1||!!volume&&volume.parts.length>1);
+ for(const id of ['open','vertical','horizontal','pageMode','scrollMode'])$(id).disabled=busy;
+ $('scrollMode').disabled=busy||sections===null;$('position').disabled=busy||!n;$('tocOpen').disabled=busy||!n;$('markOpen').disabled=busy||!n;$('markAdd').disabled=busy||!n||marks.length>=Nav.NAV_LIMITS.marks;
+ $('navrow').className='navrow'+(continuous?' scroll':'');
+ $('left').hidden=$('right').hidden=continuous&&!multiple;
+ const forwardLabel=continuous?'次の区間':'次へ',backLabel=continuous?'前の区間':'前へ';
+ $('left').textContent=mode==='vertical'?'← '+forwardLabel:'← '+backLabel;$('right').textContent=mode==='vertical'?backLabel+' →':forwardLabel+' →';
+ const prev=(continuous?sectionIndex>0:canPrev())||!!volume&&volumePart>0,next=(continuous?sectionIndex<(sections?.length||0)-1:canNext())||!!volume&&volumePart<volume.parts.length-1;
+ $('volumeNav').hidden=!volume;$('volumePart').disabled=busy;if(volume)$('volumePart').value=String(volumePart);
+ $('left').disabled=busy||!(mode==='vertical'?next:prev);$('right').disabled=busy||!(mode==='vertical'?prev:next);
+ if(doc){const i=Math.min(anchor?.b||0,n-1);const offset=volume?volume.parts[volumePart].start:0,whole=volume?volume.total:n;$('position').max=String(Math.max(0,whole-1));$('position').value=String(Math.max(0,offset+i));$('location').textContent=n?'本文位置 '+(offset+i+1)+' / '+whole+(multiple?'　区間 '+(sectionIndex+1)+' / '+sections.length:''):'空の原稿'}
+}
+function savePosition(useCurrent=true){
+ if(!doc||!fileKey)return;
+ if(useCurrent){const p=current();if(p)anchor=p}
+ if(!anchor)return;
+ const stored=readLocal(POS_KEY),records=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+ records[fileKey]={...anchor,at:Date.now()};if(volume)records[volume.key]={part:volumePart,anchor,at:Date.now()};const entries=Object.entries(records).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,50);
+ const ok=writeLocal(POS_KEY,Object.fromEntries(entries));$('resume').textContent=ok?'読書位置をこのブラウザに保存':'読書位置は今回の画面内のみ（保存領域が利用できません）';
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>savePosition(),220)}
+async function turn(direction){
+ if(busy||!doc)return;if(actualFlow()==='scroll'){const target=sectionIndex+direction;if(target>=0&&target<sections.length){history=[];renderAt({b:direction<0?sections[target].end-1:sections[target].start,r:0,o:0,fraction:direction<0?.999:0});savePosition()}else if(volume&&volumePart+direction>=0&&volumePart+direction<volume.parts.length)await switchPart(volumePart+direction,direction<0?'end':'start');return}
+ if(!page)return;if(direction>0&&canNext()){history.push(page.start);if(history.length>Reader.READER_LIMITS.history)history.shift();renderAt(page.end)}
+ else if(direction<0&&canPrev()){if(history.length)renderAt(history.pop());else renderAt(page.start,true)}
+ else if(volume&&volumePart+direction>=0&&volumePart+direction<volume.parts.length){await switchPart(volumePart+direction,direction<0?'end':'start');return}
+ savePosition();
+}
+async function jump(i){if(!doc||busy||!doc.blocks.length)return;if(volume){i=Math.min(Math.max(0,i),volume.total-1);const part=partFor(volume.parts,i),local=i-volume.parts[part].start;if(part!==volumePart){await switchPart(part,{b:local,r:0,o:0});return}i=local}history=[];renderAt({b:Math.min(Math.max(0,i),doc.blocks.length-1),r:0,o:0});savePosition()}
+function changeLayout(patch){
+ if(busy)return;const pos=layoutAnchor||current();prefs=Prefs.normalizePrefs({...prefs,...patch});mode=prefs.mode;flow=prefs.flow;writeLocal(PREF_KEY,prefs);applyPrefs();history=[];if(doc&&pos){renderAt(pos);savePosition()}else{setModeCss();update()}
+}
+function switchMode(m){if(m!==mode)changeLayout({mode:m})}
+async function openDoc(data,key,nextVolume=null,nextPart=0,target=null){
+ await Validator.validateNovelDocument(data);clearTimeout(saveTimer);savePosition();releaseImage();const oldVolume=volume;volume=nextVolume;volumePart=nextPart;if(oldVolume&&oldVolume!==volume)await oldVolume.close();
+ if(oldVolume!==volume){$('volumePart').replaceChildren();if(volume)for(const [i,p] of volume.parts.entries()){const opt=add('option',(i+1)+'｜'+p.label);opt.value=String(i);$('volumePart').append(opt)}}
+ doc=data;fileKey=key;assetMap=new Map(doc.assets.map(a=>[a.id,a]));history=[];sections=Prefs.scrollSections(doc);$('title').textContent=(volume?.title||doc.title||'無題')+(doc.source.epub?.creators.length?' ／ '+doc.source.epub.creators.join('、'):'');toc=Nav.tocEntries(doc);tocIndex=0;markIndex=0;marks=Nav.cleanBookmarks(doc,fileKey?readLocal(MARK_KEY)?.[fileKey]?.marks:[],Prefs.normalizeSaved);$('tocSearch').value='';$('markLabel').value='';$('markMessage').textContent='';$('navsheet').hidden=true;renderToc();renderMarks();
+ const saved=Prefs.normalizeSaved(doc,readLocal(POS_KEY)?.[fileKey]);
+ if(target==='end'){if(actualFlow()==='scroll')renderAt({b:Math.max(0,doc.blocks.length-1),r:0,o:0,fraction:.999});else renderAt({b:doc.blocks.length,r:0,o:0},true)}
+ else if(target==='start')renderAt(Reader.startCursor());
+ else if(target&&Number.isInteger(target.b)){const pos=Prefs.normalizeSaved(doc,target)||{b:Math.max(0,Math.min(doc.blocks.length-1,target.b)),r:0,o:0};renderAt(pos)}
+ else renderAt(saved||Reader.startCursor());savePosition();say([saved?'前回の読書位置を復元しました。':'',sections===null?'非常に長い単一段落があるためページ方式で開きました。':'',doc.warnings.length?'原稿取り込み時の注意 '+doc.warnings.length+' 件（編集画面で確認）':''].filter(Boolean).join('\n'));
+}
+async function switchPart(index,target='start'){
+ if(!volume||busy)return;const v=volume;busy=true;update();say('区間を読み込み中…');try{const data=await v.loadPart(index);await openDoc(data,v.key+':'+index,v,index,target)}catch(e){say('区間を開けませんでした：'+e.message)}finally{busy=false;update()}
+}
+$('volumePart').onchange=()=>switchPart(Number($('volumePart').value));
+$('open').onclick=()=>{if(!busy)$('file').click()};async function openFile(f){if(!f||busy)return;busy=true;update();say('原稿を読み込み中…');try{
+ if(/\.ahvol$/i.test(f.name)){const v=await openVolume(f);try{if(v.kind!=='volume-novel')throw Error('漫画の巻です。漫画Playerで開いてください。');const last=readLocal(POS_KEY)?.[v.key],part=Number.isInteger(last?.part)&&last.part>=0&&last.part<v.parts.length?last.part:0;const d=await v.loadPart(part);await openDoc(d,v.key+':'+part,v,part,last?.anchor||'start');}catch(e){if(volume!==v)await v.close();throw e}return}
+ const json=/\.json$/i.test(f.name),max=json?Validator.EDIT_LIMITS.json:/\.epub$/i.test(f.name)?Importer.LIMITS.epub:/\.docx$/i.test(f.name)?Importer.LIMITS.docx:Importer.LIMITS.text;if(f.size>max)throw Error('原稿サイズが上限を超えています。');const bytes=await f.arrayBuffer();
+ const data=json?JSON.parse(new TextDecoder().decode(bytes)):await Importer.importNovel({filename:f.name,data:bytes,encoding:$('encoding').value});
+ let key=null;try{key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')}catch{}
+ await openDoc(data,key);if(!key)$('resume').textContent='原稿の識別ができないため前回位置の保存は無効';
+ }catch(e){say('開けませんでした：'+(e.message||e.code))}finally{busy=false;$('file').value='';update()}}
+$('file').onchange=()=>openFile($('file').files[0]);
+$('vertical').onclick=()=>switchMode('vertical');$('horizontal').onclick=()=>switchMode('horizontal');$('scrollMode').onclick=()=>changeLayout({flow:'scroll'});$('pageMode').onclick=()=>changeLayout({flow:'page'});
+$('left').onclick=()=>turn(mode==='vertical'?1:-1);$('right').onclick=()=>turn(mode==='vertical'?-1:1);
+$('position').onchange=()=>jump(Number($('position').value));
+function togglePrefs(open){const p=current();if(open)$('navsheet').hidden=true;$('prefs').hidden=!open;$('prefsToggle').setAttribute('aria-expanded',String(open));if(doc&&p){renderAt(p);savePosition()}}
+$('prefsToggle').onclick=()=>togglePrefs($('prefs').hidden);$('closePrefs').onclick=()=>togglePrefs(false);$('resetPrefs').onclick=()=>changeLayout({...Prefs.PREF_DEFAULTS,mode,flow});
+for(const k of ['font','margin','line']){$(k).oninput=()=>{$(k+'Out').textContent=k==='line'?Number($(k).value).toFixed(2):$(k).value+'px'};$(k).onchange=()=>changeLayout({[k]:Number($(k).value)})}
+$('theme').onchange=()=>changeLayout({theme:$('theme').value});$('blank').onchange=()=>changeLayout({blank:Number($('blank').value)});$('rubySetting').onchange=()=>changeLayout({ruby:$('rubySetting').value});$('captionSetting').onchange=()=>changeLayout({caption:$('captionSetting').value==='on'});
+body.addEventListener('scroll',()=>{if(actualFlow()!=='scroll'||scrollLock||!doc)return;anchor=captureScroll();update();scheduleSave()},{passive:true});
+body.addEventListener('wheel',e=>{if(doc&&actualFlow()==='scroll'&&mode==='vertical'&&!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();body.scrollLeft-=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?body.clientWidth:1)}},{passive:false});
+window.addEventListener('keydown',e=>{if(viewer||!doc||busy||e.isComposing||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target?.tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageDown','PageUp'].includes(e.key))return;
+ const dir=e.key==='PageDown'||e.key==='ArrowDown'?1:e.key==='PageUp'||e.key==='ArrowUp'?-1:e.key==='ArrowLeft'?(mode==='vertical'?1:-1):(mode==='vertical'?-1:1);
+ e.preventDefault();if(actualFlow()==='scroll'){const big=e.key.startsWith('Page');if(mode==='vertical')body.scrollLeft-=dir*(big?body.clientWidth*.8:64);else body.scrollTop+=dir*(big?body.clientHeight*.8:64)}else turn(dir)
+});
+body.addEventListener('touchstart',e=>{if(actualFlow()==='page'&&e.touches.length===1)gesture={x:e.touches[0].clientX,y:e.touches[0].clientY};else gesture=null},{passive:true});
+body.addEventListener('touchend',e=>{if(!gesture||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-gesture.x,dy=e.changedTouches[0].clientY-gesture.y;gesture=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5&&!body.classList.contains('overflow'))turn(mode==='vertical'?(dx>0?1:-1):(dx<0?1:-1))},{passive:true});
+body.addEventListener('touchcancel',()=>gesture=null,{passive:true});
+function resized(){if(viewer){fitImage();return}if(!doc||busy)return;const pos=anchor;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(doc&&pos&&!busy){history=[];renderAt(pos);savePosition()}},150)}
+
+function navButton(text,fn){const b=add('button',text);b.type='button';b.onclick=fn;return b}
+function renderToc(){
+ const q=Nav.tocPage(toc,$('tocSearch').value,tocIndex);tocIndex=q.page;const list=$('tocList');list.replaceChildren();
+ if(!q.total)list.append(add('p',toc.length?'一致する見出しがありません。':'この原稿には章・節の見出しがありません。小説編集で見出しを設定してください。'));
+ for(const e of q.entries){const row=add('div');row.className='naventry';const bt=navButton(e.label,()=>goFromNav({b:e.b,r:0,o:0,fraction:0}));bt.style.paddingInlineStart=(8+Math.min(e.level-1,5)*10)+'px';bt.title=e.label;row.append(bt);list.append(row)}
+ $('tocCount').textContent=q.total+'件　'+(q.page+1)+' / '+q.pages;$('tocPrev').disabled=q.page===0;$('tocNext').disabled=q.page+1>=q.pages;
+}
+function renderMarks(){
+ const list=$('markList');list.replaceChildren();const step=20,pages=Math.max(1,Math.ceil(marks.length/step));markIndex=Math.min(pages-1,Math.max(0,markIndex));
+ if(!marks.length)list.append(add('p','しおりはまだありません。読書中の位置を追加できます。'));
+ for(const m of marks.slice(markIndex*step,(markIndex+1)*step)){const row=add('div');row.className='naventry';const jump=navButton(m.label+'（位置 '+(m.pos.b+1)+'）',()=>goFromNav(m.pos));const rename=navButton('名前',()=>{const label=window.prompt('しおりの名前',m.label);if(label===null)return;m.label=Nav.cleanLabel(label)||'本文位置 '+(m.pos.b+1);persistMarks();renderMarks()});rename.className='small';const del=navButton('削除',()=>{if(!window.confirm('このしおりを削除しますか？'))return;marks=marks.filter(x=>x.id!==m.id);persistMarks();renderMarks()});del.className='small';row.append(jump,rename,del);list.append(row)}
+ $('markCount').textContent=marks.length+' / '+Nav.NAV_LIMITS.marks+'件　'+(markIndex+1)+' / '+pages;$('markPrev').disabled=markIndex===0;$('markNext').disabled=markIndex+1>=pages;$('markAdd').disabled=busy||!doc||!doc.blocks.length||marks.length>=Nav.NAV_LIMITS.marks;
+}
+function persistMarks(){
+ let ok=false;if(fileKey)try{ok=writeLocal(MARK_KEY,Nav.updateBookmarkStore(readLocal(MARK_KEY),fileKey,marks))}catch(e){$('markMessage').textContent=e.message+' 今回の画面内に保持します。';return}
+ $('markMessage').textContent=ok?'しおりをこのブラウザに保存しました。':'しおりは今回の画面内のみ（原稿識別または保存領域が利用できません）。';
+}
+function addBookmark(){
+ if(!doc||busy||marks.length>=Nav.NAV_LIMITS.marks)return;const pos=current();if(!pos)return;
+ const id='m-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ marks.unshift(Nav.makeBookmark(doc,pos,$('markLabel').value,id,Prefs.normalizeSaved));$('markLabel').value='';markIndex=0;persistMarks();renderMarks();
+}
+function selectNav(tab){navTab=tab;$('tocPanel').hidden=tab!=='toc';$('markPanel').hidden=tab!=='mark';for(const t of ['toc','mark']){$(t+'Tab').className=t===tab?'active':'';$(t+'Tab').setAttribute('aria-pressed',String(t===tab))}if(tab==='toc')renderToc();else renderMarks()}
+function openNav(tab){if(!doc||busy)return;const pos=current();$('prefs').hidden=true;$('prefsToggle').setAttribute('aria-expanded','false');$('navsheet').hidden=false;selectNav(tab);if(pos){renderAt(pos);savePosition()}}
+function closeNav(){const pos=current();$('navsheet').hidden=true;if(pos){renderAt(pos);savePosition()}}
+function goFromNav(pos){$('navsheet').hidden=true;history=[];renderAt(pos);savePosition()}
+$('tocOpen').onclick=()=>openNav('toc');$('markOpen').onclick=()=>openNav('mark');$('navClose').onclick=closeNav;
+$('tocTab').onclick=()=>selectNav('toc');$('markTab').onclick=()=>selectNav('mark');$('tocSearch').oninput=()=>{tocIndex=0;renderToc()};$('tocPrev').onclick=()=>{tocIndex--;renderToc()};$('tocNext').onclick=()=>{tocIndex++;renderToc()};
+$('markAdd').onclick=addBookmark;$('markPrev').onclick=()=>{markIndex--;renderMarks()};$('markNext').onclick=()=>{markIndex++;renderMarks()};
+function openImage(url,dim,alt,trigger){
+ viewer={url,dim,alt:alt||'',trigger};zoom=1;const d=$('imageViewer'),img=$('imageFull');img.alt=alt||'挿絵';img.src=url;$('imageDescription').textContent=alt||'';if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');fitImage();$('imageClose').focus?.()
+}
+function fitImage(){if(!viewer)return;const v=$('imageViewport'),img=$('imageFull'),d=viewer.dim,scale=Math.min((v.clientWidth||320)/d.width,(v.clientHeight||300)/d.height,1);img.style.width=Math.max(1,Math.round(d.width*scale*zoom))+'px';img.style.height=Math.max(1,Math.round(d.height*scale*zoom))+'px';$('imageZoom').textContent=Math.round(zoom*100)+'%';$('imageMinus').disabled=zoom<=1;$('imagePlus').disabled=zoom>=3}
+function closeImage(){if(!viewer)return;const trigger=viewer.trigger;viewer=null;const d=$('imageViewer');if(typeof d.close==='function')d.close();else d.removeAttribute?.('open');if(typeof $('imageFull').removeAttribute==='function')$('imageFull').removeAttribute('src');else $('imageFull').src='';trigger?.focus?.()}
+$('imagePlus').onclick=()=>{zoom=Math.min(3,zoom+.5);fitImage()};$('imageMinus').onclick=()=>{zoom=Math.max(1,zoom-.5);fitImage()};$('imageFit').onclick=()=>{zoom=1;fitImage();$('imageViewport').scrollTop=0;$('imageViewport').scrollLeft=0};$('imageClose').onclick=closeImage;$('imageViewer').addEventListener('cancel',e=>{e.preventDefault();closeImage()});
+
+window.addEventListener('resize',resized);document.fonts?.ready?.then(resized);window.addEventListener('pagehide',()=>savePosition());document.addEventListener?.('visibilitychange',()=>{if(document.hidden)savePosition()});applyPrefs();setModeCss();update();
+
+if(typeof location!=='undefined'){const test=sampleFromQuery(['novel','novelvol','reflow','txt','docx','md']);if(test){$('open').disabled=true;say('テスト原稿を取得中…');getSample(test).then(openFile).catch(e=>{say(e.message);$('open').disabled=false})}}
+
+</script></body></html>
