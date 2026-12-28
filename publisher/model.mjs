@@ -1,0 +1,69 @@
+// AH-03-01: local catalog drafts only. No production mutation or authorization.
+import {emptyRegistry,validateRegistry,addRecord,assertCompatibleEvolution,resolveProduct} from './shared/ahako-publication-registry.mjs';
+import {bibliographyFromInput} from './shared/ahako-bibliography.mjs';
+import {normalizeTag} from './shared/ahako-language.mjs';
+const clone=structuredClone;
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+function label(v,max=200,required=true){check(typeof v==='string','文字列を入力してください');v=v.trim();check((!required||v.length)&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v),'入力が空か長すぎます（最大 '+max+' 文字）');return v}
+export const empty=()=>({format:'ahako-product-drafts',version:1,registry:emptyRegistry(),drafts:[]});
+export function validate(s){
+ check(exact(s,['format','version','registry','drafts'])&&s.format==='ahako-product-drafts'&&s.version===1&&Array.isArray(s.drafts),'商品下書き台帳ではありません');
+ validateRegistry(s.registry);const seen=new Set();
+ for(const d of s.drafts){check(exact(d,['productId','state','note'])&&['draft','archived'].includes(d.state)&&typeof d.note==='string'&&d.note.length<=2000&&!seen.has(d.productId)&&s.registry.products.some(p=>p.id===d.productId),'下書き情報が不正です');seen.add(d.productId)}
+ return s;
+}
+function add(s,type,data){const r=addRecord(s.registry,type,data);s.registry=r.registry;return r.id}
+function targetLabel(r,e){const t=r[e.target.type==='work'?'works':e.target.type==='episode'?'episodes':'volumes'].find(x=>x.id===e.target.id);const b=r.bibliographies.find(x=>x.id===(e.bibliographyId||t.bibliographyId));const w=e.target.type==='episode'?r.works.find(x=>x.id===t.workId):e.target.type==='volume'&&t.scope?.type==='work'?r.works.find(x=>x.id===t.scope.id):null;const series=e.target.type==='volume'&&t.scope?.type==='series'?r.series.find(x=>x.id===t.scope.id):null;const wb=r.bibliographies.find(x=>x.id===(w||series)?.bibliographyId);return [wb?.data.title,b?.data.title||t.label||t.id,e.target.type==='episode'&&b?.data.title?t.label:'',e.label].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')}
+export function editions(s){validate(s);return s.registry.editions.map(e=>({id:e.id,label:targetLabel(s.registry,e),kind:e.kind,type:e.target.type}))}
+export function products(s){validate(s);return s.registry.products.map(p=>{const e=s.registry.editions.find(x=>x.id===p.editionId);const d=s.drafts.find(x=>x.productId===p.id);return {...p,target:targetLabel(s.registry,e),type:e.target.type,kind:e.kind,state:d?.state||'reference',note:d?.note||''}})}
+function makeProduct(s,editionId,productLabel,note=''){
+ const id=add(s,'product',{editionId,label:label(productLabel)});check(typeof note==='string'&&note.length<=2000,'メモは2000文字まで');s.drafts.push({productId:id,state:'draft',note});return id;
+}
+export function createProduct(before,input){
+ validate(before);const s=clone(before);let editionId=input.editionId;
+ if(input.mode==='new'){
+  const title=label(input.title),author=label(input.author,160,false);const lang=normalizeTag(input.language);check(lang.status==='valid'&&lang.tag,'言語コードを確認してください（例：ja、en、zh-Hant）');
+  check(['scene','dive-comic','manga','novel','audiobook','fixed-layout'].includes(input.contentType),'作品形式を選択してください');
+  const description=input.description||'';check(typeof description==='string'&&description.length<=2000,'説明は2000文字まで');
+  const b=bibliographyFromInput({title,authorDisplay:author,description,contentType:input.contentType,language:{primary:lang.tag,declared:lang.tag==='und'||lang.tag==='zxx'||lang.tag==='mul'?[]:[lang.tag]}});
+  const bibliographyId=add(s,'bibliography',{data:b});
+  const workId=add(s,'work',{seriesId:null,bibliographyId});
+  add(s,'content',{workId,episodeId:null,label:title});
+  editionId=add(s,'edition',{target:{type:'work',id:workId},kind:'standard',label:'通常版',bibliographyId});
+ }else check(input.mode==='existing'&&s.registry.editions.some(e=>e.id===editionId),'既存の版を選んでください');
+ const productId=makeProduct(s,editionId,input.productLabel,input.note||'');
+ assertCompatibleEvolution(before.registry,s.registry);validate(s);return {state:s,productId};
+}
+export function updateProduct(before,id,{productLabel,note,state}){
+ validate(before);const s=clone(before),d=s.drafts.find(x=>x.productId===id);check(d,'参照商品は編集できません');
+ check(['draft','archived'].includes(state)&&typeof note==='string'&&note.length<=2000,'入力が不正です');
+ s.registry.products.find(p=>p.id===id).label=label(productLabel);Object.assign(d,{note,state});assertCompatibleEvolution(before.registry,s.registry);return validate(s);
+}
+// Additions-only import. A conflicting ID (even label) requires explicit resolution elsewhere.
+const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+export function importData(before,data){
+ validate(before);const incoming=data?.format==='ahako-product-drafts'?validate(data):{registry:validateRegistry(data),drafts:[]};
+ const s=clone(before);
+ for(const k of Object.keys(s.registry).filter(k=>k!=='schemaVersion')){
+  const key=k==='legacyPublications'?'publicationId':k==='legacySeries'?'legacySeriesId':'id';
+  const map=new Map(s.registry[k].map(r=>[r[key],r]));
+  for(const row of incoming.registry[k]){const existing=map.get(row[key]);if(existing){check(canonical(existing)===canonical(row),'同じIDに異なる内容があります。取り込みを中止しました：'+row[key]);}else{s.registry[k].push(clone(row));map.set(row[key],row)}}
+ }
+ for(const d of incoming.drafts){const found=s.drafts.find(x=>x.productId===d.productId);if(found)check(canonical(found)===canonical(d),'同じ下書きに異なる内容があります');else {check(!before.registry.products.some(p=>p.id===d.productId),'参照商品を編集可能な下書きに変更できません');s.drafts.push(clone(d))}}
+ assertCompatibleEvolution(before.registry,s.registry);return validate(s);
+}
+export function newSample(){
+ // Fixed IDs avoid accidentally multiplying sample records on re-import.
+ let i=1;const id=prefix=>'ah_'+prefix+'_'+(i++).toString(16).padStart(32,'0');const r=emptyRegistry();
+ const b=id('bib'),w=id('wrk'),series=id('ser'),ep1=id('ep'),ep2=id('ep'),v=id('vol');
+ r.bibliographies.push({id:b,data:bibliographyFromInput({title:'【見本】星を届ける郵便屋',authorDisplay:'あ箱テスト',contentType:'novel',language:{primary:'ja',declared:['ja']}})});
+ r.series.push({id:series,bibliographyId:b});r.works.push({id:w,seriesId:series,bibliographyId:b});
+ r.episodes.push({id:ep1,workId:w,label:'第1話',bibliographyId:null},{id:ep2,workId:w,label:'第2話',bibliographyId:null});
+ r.volumes.push({id:v,scope:{type:'work',id:w},kind:'volume',label:'第1巻',bibliographyId:null});
+ for(const [type,target,name] of [['episode',ep1,'第1話'],['episode',ep2,'第2話'],['volume',v,'第1巻']]){
+  const e=id('ed');r.editions.push({id:e,target:{type,id:target},kind:'standard',label:'通常版',bibliographyId:null});
+  if(type==='episode')r.contents.push({id:id('cnt'),workId:w,episodeId:target,label:name});
+ }
+ return validateRegistry(r);
+}
