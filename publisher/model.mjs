@@ -14,8 +14,14 @@ export function validate(s){
  return s;
 }
 function add(s,type,data){const r=addRecord(s.registry,type,data);s.registry=r.registry;return r.id}
-function targetLabel(r,e){const t=r[e.target.type==='work'?'works':e.target.type==='episode'?'episodes':'volumes'].find(x=>x.id===e.target.id);const b=r.bibliographies.find(x=>x.id===(e.bibliographyId||t.bibliographyId));const w=e.target.type==='episode'?r.works.find(x=>x.id===t.workId):e.target.type==='volume'&&t.scope?.type==='work'?r.works.find(x=>x.id===t.scope.id):null;const series=e.target.type==='volume'&&t.scope?.type==='series'?r.series.find(x=>x.id===t.scope.id):null;const wb=r.bibliographies.find(x=>x.id===(w||series)?.bibliographyId);return [wb?.data.title,b?.data.title||t.label||t.id,e.target.type==='episode'&&b?.data.title?t.label:'',e.label].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' / ')}
-export function editions(s){validate(s);return s.registry.editions.map(e=>({id:e.id,label:targetLabel(s.registry,e),kind:e.kind,type:e.target.type}))}
+function targetLabel(r,e){
+ const t=r[e.target.type==='work'?'works':e.target.type==='episode'?'episodes':'volumes'].find(x=>x.id===e.target.id);
+ const title=id=>r.bibliographies.find(x=>x.id===id)?.data.title;
+ const w=e.target.type==='episode'?r.works.find(x=>x.id===t.workId):e.target.type==='volume'&&t.scope?.type==='work'?r.works.find(x=>x.id===t.scope.id):null;
+ const series=e.target.type==='volume'&&t.scope?.type==='series'?r.series.find(x=>x.id===t.scope.id):null;
+ return [title((w||series)?.bibliographyId),e.target.type==='work'?title(t.bibliographyId)||t.id:t.label,e.kind!=='standard'?title(e.bibliographyId):'',e.label].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' / ');
+}
+export function editions(s){validate(s);return s.registry.editions.map(e=>({id:e.id,label:targetLabel(s.registry,e),kind:e.kind,type:e.target.type,targetId:e.target.id}))}
 export function products(s){validate(s);return s.registry.products.map(p=>{const e=s.registry.editions.find(x=>x.id===p.editionId);const d=s.drafts.find(x=>x.productId===p.id);return {...p,target:targetLabel(s.registry,e),type:e.target.type,kind:e.kind,state:d?.state||'reference',note:d?.note||''}})}
 function makeProduct(s,editionId,productLabel,note=''){
  const id=add(s,'product',{editionId,label:label(productLabel)});check(typeof note==='string'&&note.length<=2000,'メモは2000文字まで');s.drafts.push({productId:id,state:'draft',note});return id;
