@@ -1,11 +1,12 @@
-import {typeLabel,editionContents,productAssortment,workAssortment,createMissingSingles,bundleSources,appendVolumeEntries} from './assortment.mjs?v=0305';
-import {empty,createProduct,updateProduct,importData,products,editions,newSample} from './model.mjs?v=0305';
-import {catalog,saveEntity,addEpisodeRange,attachSeries,detachSeries} from './catalog.mjs?v=0305';
-import {openStore} from './storage.mjs?v=0305';
+import {saleInput,saleText,trialSpec,unitLabel,formatUnit,purchaseReadiness} from './sales.mjs?v=0306';
+import {typeLabel,editionContents,productAssortment,workAssortment,createMissingSingles,bundleSources,appendVolumeEntries} from './assortment.mjs?v=0306';
+import {empty,createProduct,updateProduct,importData,products,editions,newSample} from './model.mjs?v=0306';
+import {catalog,saveEntity,addEpisodeRange,attachSeries,detachSeries} from './catalog.mjs?v=0306';
+import {openStore} from './storage.mjs?v=0306';
 import {priceInput,priceText} from './pricing.mjs';
-import {upgrade,trashItem,isTrashed,planFor,contentChoices,makeCover,savePlan,standardEdition,tableFor,blockedIds} from './draft-meta.mjs?v=0305';
+import {upgrade,trashItem,isTrashed,planFor,contentChoices,makeCover,savePlan,standardEdition,tableFor,blockedIds} from './draft-meta.mjs?v=0306';
 const $=id=>document.getElementById(id),admin=new URLSearchParams(location.search).get('view')==='admin';
-let store,record={revision:0,state:empty()},selected=null,busy=false,section='products',kind='work',catalogId=null,bulkWorkId=null,screen='productList',planVolume=null,planEntries=[],coverChange=undefined,coverToken=0,assortWork=null,chosenSingles=new Set();
+let store,record={revision:0,state:empty()},selected=null,busy=false,section='products',kind='work',catalogId=null,bulkWorkId=null,screen='productList',planVolume=null,planEntries=[],coverChange=undefined,coverToken=0,assortWork=null,chosenSingles=new Set(),storedTrialUnit=null;
 const val=id=>$(id).value;
 const stateLabel={draft:'下書き',archived:'保管済み',reference:'参照のみ'};
 const kinds={work:'作品',series:'シリーズ',episode:'話',volume:'巻・合本'};
@@ -28,7 +29,7 @@ function renderProducts(){
  const list=all.filter(x=>(f==='all'||x.state===f||f==='unpriced'&&x.state==='draft'&&x.price===null)&&(k==='all'||x.saleKind===k)&&(!w||x.workIds.includes(w))&&[x.label,x.target,x.id,...x.contents.rows.map(c=>c.workTitle+' '+c.contentLabel)].join(' ').toLowerCase().includes(q));
  $('count').textContent=list.length===all.length?all.length+'件':list.length+' / '+all.length+'件';$('rows').replaceChildren();
  if(!list.length)emptyList('rows',all.length?'該当する商品がありません':'まだ商品がありません。「＋商品登録」から作成できます。');
- for(const p of list)$('rows').append(item(p.label,p.target+' · '+typeLabel[p.saleKind]+' · '+(p.contents.rows.length?'収録案 '+p.contents.rows.length+'件':'収録未設定'),stateLabel[p.state]+' · '+priceText(p.price,p.state==='reference'),()=>editProduct(p.id)))
+ for(const p of list)$('rows').append(item(p.label,p.target+' · '+typeLabel[p.saleKind]+' · '+(p.contents.rows.length?'収録案 '+p.contents.rows.length+'件':'収録未設定')+(p.sale&&!purchaseReadiness(record.state,p.id).ok?' · '+purchaseReadiness(record.state,p.id).reason:''),stateLabel[p.state]+' · '+priceText(p.price,p.state==='reference')+' · '+saleText(p.sale,p.state==='reference'),()=>editProduct(p.id)))
 }
 function paintComposition(editionId){
  $('composition').hidden=!editionId;$('compositionRows').replaceChildren();$('compositionDetails').open=false;if(!editionId)return;
@@ -38,16 +39,44 @@ function paintComposition(editionId){
  for(const x of c.rows){const li=document.createElement('li');li.textContent=x.workTitle+' / '+x.contentLabel+(x.label!==x.contentLabel?'（目次：'+x.label+'）':'');$('compositionRows').append(li)}
 }
 function syncPrice(){const isRef=$('priceMode').disabled;$('priceAmountField').hidden=val('priceMode')!=='fixed';$('priceAmount').required=!isRef&&val('priceMode')==='fixed';$('priceAmount').disabled=isRef||val('priceMode')!=='fixed'}
-function showPrice(price,reference=false){$('priceMode').disabled=reference;$('priceMode').value=price?(price.amount===0?'free':'fixed'):'unset';$('priceAmount').value=price?.amount>0?String(price.amount):'';$('priceHint').textContent=reference?'既存の販売価格は未取得です。ここでは変更できません。':'100〜100,000円（100円刻み）。販売方式・公開・決済は未接続です。';syncPrice()}
-function productMode(){if(screen!=='editor')return;$('newFields').hidden=val('mode')!=='new';$('existingFields').hidden=val('mode')!=='existing';$('save').disabled=busy||(!selected&&val('mode')==='existing'&&!val('edition'));syncPrice();paintComposition(selected?products(record.state).find(p=>p.id===selected)?.editionId:val('mode')==='existing'?val('edition'):'')}
+function showPrice(price,reference=false){$('priceMode').disabled=reference;$('priceMode').value=price?(price.amount===0?'free':'fixed'):'unset';$('priceAmount').value=price?.amount>0?String(price.amount):'';$('priceHint').textContent=reference?'既存の販売価格は未取得です。ここでは変更できません。':'100〜100,000円（100円刻み）。実販売価格には反映されません。';syncPrice()}
+function formTrialSpec(){
+ const editionId=selected?products(record.state).find(p=>p.id===selected)?.editionId:val('mode')==='existing'?val('edition'):'';
+ return editionId?trialSpec(record.state,editionId):{unit:val('mode')==='new'?formatUnit[val('contentType')]||null:null,total:null}
+}
+function showSale(sale,reference=false){
+ $('saleMode').disabled=reference;$('saleMode').value=sale?.mode||'unset';$('trialMode').value=sale?.trial.kind||'none';$('trialCount').value=sale?.trial.count?String(sale.trial.count):'';storedTrialUnit=sale?.trial.unit||null;syncSale()
+}
+function syncSale(){
+ if(screen!=='editor')return;
+ const purchase=val('saleMode')==='purchase',prefix=val('trialMode')==='prefix',ref=$('saleMode').disabled,spec=formTrialSpec();
+ $('trialSettings').hidden=!purchase;$('trialMode').disabled=ref||!purchase;$('trialCountField').hidden=!purchase||!prefix;$('trialCount').disabled=ref||!purchase||!prefix;$('trialCount').required=!ref&&purchase&&prefix;
+ $('trialUnitLabel').textContent=spec.unit?unitLabel[spec.unit]+'数':'（形式の確認が必要）';
+ const wrong=storedTrialUnit&&storedTrialUnit!==spec.unit;
+ $('trialHint').textContent=wrong?'以前の試し読み単位が現在の形式と異なります。試し読み設定・範囲を変更してください。':spec.total!==null?'収録案 '+spec.total+'件。試し読みは収録数未満（1件の巻では試読なし）。':spec.unit?'実原稿の総数・正確な切り出しは後続工程で確認します。':'作品形式が確定していません。';
+ let price;try{price=priceInput(val('priceMode'),val('priceAmount'))}catch{}
+ const count=Number(val('trialCount')),validCount=Number.isInteger(count)&&count>=1&&count<=100000&&/^\d{1,6}$/.test(val('trialCount').trim());
+ const preview=prefix?(validCount&&spec.unit?('先頭 '+count+' '+unitLabel[spec.unit]+'（予定）'):'試し読み範囲未設定'):'試し読みなし';
+ $('readerEstimateText').textContent=(price?.amount>0?price.amount.toLocaleString('ja-JP')+'円で購入（予定）':'有料価格未設定')+' ／ '+preview;
+ $('trialPreviewRows').replaceChildren();$('trialPreviewRows').hidden=true;
+ if(purchase&&prefix&&spec.unit==='entry'&&validCount&&count<spec.total&&!wrong){
+  const eid=selected?products(record.state).find(p=>p.id===selected)?.editionId:val('edition'),rows=editionContents(record.state,eid).rows.slice(0,count);
+  for(const x of rows){const li=document.createElement('li');li.textContent=x.workTitle+' / '+x.contentLabel;$('trialPreviewRows').append(li)}
+  $('trialPreviewRows').hidden=false
+ }
+ const issues=[];if(!price||price.amount===0)issues.push('有料価格を設定');if(spec.total===0)issues.push('収録案を設定');if(prefix&&(wrong||!spec.unit||!validCount||spec.total!==null&&count>=spec.total))issues.push('試し読み範囲を確認');
+ $('saleHint').textContent=ref?'既存販売方式は未取得です。':!purchase?'未設定では販売方式は決まりません。':issues.length?issues.join('・')+'してください。':'設定内容は下書きです。実原稿の確認・公開・決済は未接続です。';
+}
+function formSale(){const spec=formTrialSpec();return saleInput(val('saleMode'),val('trialMode'),storedTrialUnit||spec.unit,val('trialCount'))}
+function productMode(){if(screen!=='editor')return;$('newFields').hidden=val('mode')!=='new';$('existingFields').hidden=val('mode')!=='existing';$('save').disabled=busy||(!selected&&val('mode')==='existing'&&!val('edition'));syncPrice();syncSale();paintComposition(selected?products(record.state).find(p=>p.id===selected)?.editionId:val('mode')==='existing'?val('edition'):'')}
 function productList(){selected=null;options('productWork',catalog(record.state).works.map(w=>({id:w.id,title:w.title})),val('productWork'),'すべて');renderProducts();show('productList')}
 function newProduct(editionId=''){
- selected=null;$('form').reset();delete $('productLabel').dataset.manual;$('formTitle').textContent='新規商品';$('createFields').hidden=false;$('identity').hidden=true;$('archive').hidden=true;$('productDelete').hidden=true;$('productLabel').readOnly=false;$('note').readOnly=false;$('save').hidden=false;$('save').textContent='下書きを登録';showPrice(null);
+ selected=null;$('form').reset();delete $('productLabel').dataset.manual;$('formTitle').textContent='新規商品';$('createFields').hidden=false;$('identity').hidden=true;$('archive').hidden=true;$('productDelete').hidden=true;$('productLabel').readOnly=false;$('note').readOnly=false;$('save').hidden=false;$('save').textContent='下書きを登録';showPrice(null);showSale(null);
  options('edition',editions(record.state).map(e=>({id:e.id,title:e.label})),editionId,'版を選択');
  if(editionId){$('mode').value='existing';$('productLabel').value=editions(record.state).find(e=>e.id===editionId)?.label||''}
  show('editor',true);productMode()
 }
-function editProduct(id){const p=products(record.state).find(x=>x.id===id);if(!p)return;selected=id;$('createFields').hidden=true;$('identity').hidden=false;$('identity').textContent=p.target+'\n商品ID：'+p.id+'\n版ID：'+p.editionId;$('formTitle').textContent=p.state==='reference'?'参照商品':'商品下書き';$('productLabel').value=p.label;$('note').value=p.note;$('productLabel').readOnly=p.state==='reference';$('note').readOnly=p.state==='reference';$('archive').hidden=p.state==='reference';$('productDelete').hidden=p.state==='reference';$('archive').textContent=p.state==='archived'?'下書きに戻す':'保管する';$('save').hidden=p.state==='reference';$('save').textContent='変更を保存';$('save').disabled=busy;showPrice(p.price,p.state==='reference');paintComposition(p.editionId);show('editor',true)}
+function editProduct(id){const p=products(record.state).find(x=>x.id===id);if(!p)return;selected=id;$('createFields').hidden=true;$('identity').hidden=false;$('identity').textContent=p.target+'\n商品ID：'+p.id+'\n版ID：'+p.editionId;$('formTitle').textContent=p.state==='reference'?'参照商品':'商品下書き';$('productLabel').value=p.label;$('note').value=p.note;$('productLabel').readOnly=p.state==='reference';$('note').readOnly=p.state==='reference';$('archive').hidden=p.state==='reference';$('productDelete').hidden=p.state==='reference';$('archive').textContent=p.state==='archived'?'下書きに戻す':'保管する';$('save').hidden=p.state==='reference';$('save').textContent='変更を保存';$('save').disabled=busy;showPrice(p.price,p.state==='reference');paintComposition(p.editionId);show('editor',true);showSale(p.sale,p.state==='reference')}
 function catalogList(k=kind,parent=''){
  kind=k;const data=catalog(record.state);$('catalogNew').textContent='＋ '+kinds[k]+'登録';
  for(const [key,id] of Object.entries(kindId))$(id).classList.toggle('active',k===key);
@@ -100,8 +129,8 @@ function openBulk(id){const data=catalog(record.state),w=data.works.find(x=>x.id
 async function action(fn){if(busy||!store)return;busy=true;$('workspace').inert=true;try{await fn()}catch(e){status(e.message||'処理できませんでした',true);window.scrollTo({top:0,behavior:'auto'})}finally{busy=false;$('workspace').inert=false;productMode()}}
 async function persist(s){record=await store.write(record.revision,s)}
 $('form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{
- if(selected){const p=products(record.state).find(x=>x.id===selected);await persist(updateProduct(record.state,selected,{productLabel:val('productLabel'),note:val('note'),state:p.state,price:priceInput(val('priceMode'),val('priceAmount'))}));status('商品名・予定価格の変更を保存しました。')}
- else{const x=createProduct(record.state,{mode:val('mode'),title:val('title'),author:val('author'),language:val('language'),description:val('description'),contentType:val('contentType'),editionId:val('edition'),productLabel:val('productLabel'),note:val('note'),price:priceInput(val('priceMode'),val('priceAmount'))});await persist(x.state);status('商品を下書き登録しました。')}
+ if(selected){const p=products(record.state).find(x=>x.id===selected);await persist(updateProduct(record.state,selected,{productLabel:val('productLabel'),note:val('note'),state:p.state,price:priceInput(val('priceMode'),val('priceAmount')),sale:formSale()}));status('商品名・予定価格・販売設定を保存しました。')}
+ else{const x=createProduct(record.state,{mode:val('mode'),title:val('title'),author:val('author'),language:val('language'),description:val('description'),contentType:val('contentType'),editionId:val('edition'),productLabel:val('productLabel'),note:val('note'),price:priceInput(val('priceMode'),val('priceAmount')),sale:formSale()});await persist(x.state);status('商品を下書き登録しました。')}
  $('search').value='';$('filter').value='all';$('saleKind').value='all';$('productWork').value='';productList()
 })});
 $('archive').onclick=()=>action(async()=>{const p=products(record.state).find(x=>x.id===selected);await persist(updateProduct(record.state,selected,{productLabel:p.label,note:p.note,state:p.state==='archived'?'draft':'archived'}));$('filter').value='all';productList();status('状態を変更しました。IDは保持されています。')});
@@ -116,7 +145,7 @@ $('bulkForm').addEventListener('submit',e=>{e.preventDefault();action(async()=>{
 $('new').onclick=()=>newProduct();$('cancel').onclick=productList;$('tabProducts').onclick=productList;$('tabCatalog').onclick=()=>catalogList('work');$('catalogBack').onclick=()=>catalogList(kind);$('bulkBack').onclick=()=>openCatalog('work',bulkWorkId);
 $('catalogNew').onclick=()=>{const p=$('catalogParentLabel').hidden?'':val('catalogParent');openCatalog(kind,null,kind==='work'?{seriesId:p}:kind==='episode'?{workId:p}:kind==='volume'?{scope:p}:{})};
 for(const [k,id] of Object.entries(kindId))$(id).onclick=()=>{$('catalogSearch').value='';catalogList(k)};
-$('catalogSearch').oninput=renderCatalog;$('catalogParent').onchange=renderCatalog;$('mode').onchange=productMode;$('priceMode').onchange=syncPrice;$('edition').onchange=()=>{if(val('edition')&&!$('productLabel').dataset.manual)$('productLabel').value=editions(record.state).find(x=>x.id===val('edition'))?.label||'';productMode()};$('search').oninput=renderProducts;$('filter').onchange=renderProducts;$('saleKind').onchange=renderProducts;$('productWork').onchange=renderProducts;
+$('catalogSearch').oninput=renderCatalog;$('catalogParent').onchange=renderCatalog;$('mode').onchange=productMode;$('priceMode').onchange=()=>{syncPrice();syncSale()};$('priceAmount').oninput=syncSale;$('saleMode').onchange=syncSale;$('trialMode').onchange=()=>{storedTrialUnit=null;syncSale()};$('trialCount').oninput=()=>{storedTrialUnit=null;syncSale()};$('contentType').onchange=syncSale;$('edition').onchange=()=>{storedTrialUnit=null;if(val('edition')&&!$('productLabel').dataset.manual)$('productLabel').value=editions(record.state).find(x=>x.id===val('edition'))?.label||'';productMode()};$('search').oninput=renderProducts;$('filter').onchange=renderProducts;$('saleKind').onchange=renderProducts;$('productWork').onchange=renderProducts;
 $('title').oninput=()=>{if(!$('productLabel').dataset.manual)$('productLabel').value=val('title')};$('productLabel').oninput=()=>{$('productLabel').dataset.manual='1'};
 $('sample').onclick=()=>action(async()=>{await persist(importData(record.state,newSample()));productList();status('見本の2話・1巻の版を追加しました。「作品・シリーズ管理」で確認できます。')});
 $('importFile').onchange=()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f)return;action(async()=>{if(f.size>16*1024*1024)throw Error('JSON台帳は16MiBまでです');await persist(importData(record.state,JSON.parse(await f.text())));productList();status('台帳を取り込みました。既存IDは変更していません。')})};

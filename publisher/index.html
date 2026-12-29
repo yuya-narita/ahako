@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱 | 商品登録</title><link rel="stylesheet" href="style.css?v=0305"><script type="module" src="app.mjs?v=0305"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱 | 商品登録</title><link rel="stylesheet" href="style.css?v=0306"><script type="module" src="app.mjs?v=0306"></script></head>
 <body><header><div class="wrap head"><a href="./" class="brand">あ箱 <span id="surface">Publisher</span></a><nav><a id="pubNav" href="./">制作・出版</a><a id="adminNav" href="?view=admin">商品管理</a></nav></div></header>
 <main class="wrap">
- <div class="intro"><div><p class="eyebrow">AHAKO / AH-03-05</p><h1 id="heading">商品登録</h1><p>単話・単行本・合本を、同じ作品資産から商品化します。</p></div><span class="pill">ローカル下書き版</span></div>
+ <div class="intro"><div><p class="eyebrow">AHAKO / AH-03-06</p><h1 id="heading">商品登録</h1><p>作品を商品化し、価格・通常購入・試し読みを設定します。</p></div><span class="pill">ローカル下書き版</span></div>
  <div class="notice">この画面の登録は端末内の下書きです。公開中の作品・販売価格・購入権限は変更されません。</div>
  <div id="status" role="status" aria-live="polite" class="status">読み込み中…</div>
  <div class="workspace" id="workspace" inert>
@@ -13,7 +13,7 @@
  <div id="rows" class="rows"></div>
  <details><summary>台帳の読み込み・バックアップ</summary><p>AH-01の作品・版・商品ID台帳、またはこの画面のバックアップを読み込めます。同じIDの異なる内容は上書きしません。</p>
  <div class="actions"><label class="button file">JSONを読み込む<input id="importFile" type="file" accept=".json,application/json"></label><button id="sample" type="button">見本台帳を追加</button><button id="backup" type="button">バックアップ保存</button><button id="registry" type="button">全ID台帳（ごみ箱含む）</button></div>
- <p class="muted">ブラウザを変更する場合は、先にバックアップを保存してください。原稿は含まれません。価格・表紙・収録案・ごみ箱はバックアップに含まれます。</p></details>
+ <p class="muted">ブラウザを変更する場合は、先にバックアップを保存してください。原稿は含まれません。価格・販売設定・表紙・収録案・ごみ箱はバックアップに含まれます。</p></details>
  </section>
  <section class="card editor" id="editor" hidden><button id="cancel" type="button" class="back">‹ 商品一覧へ戻る</button><div class="sectionhead"><h2 id="formTitle">新規商品</h2></div>
  <form id="form"><div id="createFields">
@@ -31,7 +31,16 @@
  <label id="priceAmountField" hidden>金額（円）<input id="priceAmount" type="text" inputmode="numeric" maxlength="6" placeholder="例：500" autocomplete="off"></label></div>
  <p class="muted" id="priceHint">100〜100,000円（100円刻み）。公開・決済・MY COPYの設定はまだ行われません。</p>
  </div>
- <p class="muted">収録内容は下書きです。実原稿・販売方式・公開は後続工程で追加します。</p>
+ <div class="price-panel" id="salePanel">
+ <h3>販売方式</h3><label>購入方法<select id="saleMode"><option value="unset">未設定</option><option value="purchase">通常購入（買い切り予定）</option></select></label>
+ <div id="trialSettings" hidden><label>試し読み<select id="trialMode"><option value="none">なし（購入前は本文非公開）</option><option value="prefix">先頭から一部を公開</option></select></label>
+ <label id="trialCountField" hidden>先頭から <span id="trialUnitLabel"></span><input id="trialCount" type="text" inputmode="numeric" maxlength="6" placeholder="例：3"></label>
+ <p class="muted" id="trialHint"></p>
+ <div class="composition" id="readerEstimate"><h3>読者への表示（予定）</h3><p id="readerEstimateText"></p><ol id="trialPreviewRows" hidden></ol></div></div>
+ <p class="muted" id="saleHint"></p>
+ <a class="demo-link" href="purchase-demo.html" target="_blank" rel="noopener">購入・試し読みの動作見本を開く（テスト用）</a>
+ </div>
+ <p class="muted">実原稿・公開・決済・MY COPYは未接続です。</p>
  <div class="actions"><button id="save" class="primary" type="submit">下書きを登録</button><button id="archive" type="button" hidden>保管する</button><button id="productDelete" class="danger" type="button" hidden>削除</button></div></form>
  </section>
  <section class="card" id="catalogList" hidden>
@@ -82,5 +91,5 @@
  </section>
  <section class="card" id="trashList" hidden><div class="sectionhead"><h2>ごみ箱</h2></div><p>一覧から外した下書きです。復元すると同じIDのまま戻ります。元の公開作品は変更されません。</p><div id="trashRows"></div></section>
  </div>
- <footer>AH-03-05 · 出版台帳・商品登録 / 既存販売機能とは独立</footer>
+ <footer>AH-03-06 · 出版台帳・商品登録 / 既存販売機能とは独立</footer>
 </main></body></html>
