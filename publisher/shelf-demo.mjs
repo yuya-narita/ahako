@@ -1,4 +1,4 @@
-import {createShelfExample,STORE} from './shelf-example.mjs?v=0312';
+import {createShelfExample,STORE} from './shelf-example.mjs?v=0312a';
 const $=id=>document.getElementById(id);
 let f=null,busy=false,current=null,lastRaw=null,storageOK=true,stale=false,paintToken=0;
 const reader=()=>$('reader').value;
@@ -39,7 +39,7 @@ function paintShelf(){
   btn.addEventListener('click',()=>run(async()=>{current=b.productId;const m=f.progress.manifest(reader(),current),pos=f.progress.get(reader(),current);if(pos.status==='unread'){f.progress.update(reader(),current,{editionId:m.editionId,digest:m.digest,index:1,revisionId:m.entries[0].revisionId},pos.version);savedMessage('読書を開始しました。')}}));data.append(btn);card.append(data);$('books').append(card);
  }
 }
-async function paint(){
+async function paintUnsafe(){
  const token=++paintToken;if(!f)return;
  $('reader').disabled=busy||stale;$('filter').disabled=busy||stale;$('offer').disabled=busy||stale;$('reset').disabled=busy;
  updateOffer();
@@ -53,6 +53,20 @@ async function paint(){
  $('next').disabled=busy||stale||p.index===p.total&&p.completed.includes(e.revisionId);$('next').textContent=p.index===p.total?'この話を読了':'読了して次の話へ';$('restart').disabled=busy||stale;
  $('chapterBody').textContent='読み込み中…';
  try{const result=await f.service.readFile(reader(),current,e.revisionId,e.entryPath);if(token===paintToken)$('chapterBody').textContent=result.allowed?new TextDecoder().decode(result.bytes):'閲覧権限がありません。'}catch{if(token===paintToken)$('chapterBody').textContent='原稿を読み込めませんでした。'}
+}
+// Distinguish a failed render from a genuinely empty shelf. Never signal success
+// until the first list and its cards have been rendered.
+function failure(e){
+ console.error('AH-03-12A shelf:',e);
+ const mismatch=e?.message?.includes('SHELF_VERSION_MISMATCH')||e?.message?.includes('listOwnedBooks')||e?.message?.includes('ownedManifest');
+ note(mismatch?'本棚の更新ファイルの版が一致しません。修正版を上書きし、ページを再読み込みしてください。':'本棚を表示できませんでした。再読み込みし、改善しなければこの画面をお知らせください。');
+ $('count').textContent='表示エラー';$('books').replaceChildren(node('p','所有本の表示に失敗しました。購入済みデータは消去していません。','empty'));
+ $('shelf').hidden=false;$('reading').hidden=true;
+ for(const id of ['reader','filter','offer','buy','refund','back','chapter','prev','next','restart'])$(id).disabled=true;
+ $('reset').disabled=false;f=null;current=null;
+}
+async function paint(){
+ try{await paintUnsafe();return true}catch(e){failure(e);return false}
 }
 async function run(fn){
  if(busy||stale||!f)return;busy=true;paintToken++;
@@ -86,8 +100,9 @@ async function init(){
   const snapshot=lastRaw?JSON.parse(lastRaw):null;
   f=await createShelfExample(snapshot);$('reader').value='reader-a';$('filter').value='all';$('offer').replaceChildren();for(const o of f.offers){const opt=node('option',o.label);opt.value=o.id;$('offer').append(opt)}$('offer').value=f.offers[0].id;
   if(!lastRaw&&storageOK)save();
-  note(storageOK?'所有本棚を読み込みました。':'端末保存不可：画面内だけで保持します。');
- }catch{f=null;note('見本を読み込めません。初期化するか再読み込みしてください。')}
- finally{busy=false;$('reset').disabled=false;if(f)await paint()}
+  // Explicitly check the shelf surface before reporting successful initialization.
+  f.progress.shelf(reader());
+ }catch(e){failure(e)}
+ finally{busy=false;$('reset').disabled=false;if(f&&await paint())note(storageOK?'所有本棚を読み込みました。':'端末保存不可：画面内だけで保持します。')}
 }
 init();

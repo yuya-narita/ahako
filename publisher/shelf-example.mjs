@@ -1,7 +1,7 @@
 // Fictional demo only. Persisted events are NOT trusted payments in production.
-import {sample} from './shelf-sample.mjs';
-import {createEntitlementService} from './shared/ahako-entitlement-service.mjs';
-import {createReadingProgress} from './shared/ahako-reading-progress.mjs';
+import {sample} from './shelf-sample.mjs?v=0312a';
+import {createEntitlementService} from './shared/ahako-entitlement-service.mjs?v=0312a';
+import {createReadingProgress} from './shared/ahako-reading-progress.mjs?v=0312a';
 export const STORE='ahako:demo:owned-shelf:v1';
 const readers=['reader-a','reader-b'];
 const seed=[{type:'buy',readerId:'reader-a',offerId:'offer-0'},{type:'buy',readerId:'reader-a',offerId:'offer-1'},{type:'buy',readerId:'reader-b',offerId:'offer-2'}];
@@ -11,6 +11,7 @@ export async function createShelfExample(saved=null){
  check(saved===null||saved?.version===1&&Array.isArray(saved.events)&&saved.events.length<=256&&Array.isArray(saved.progress)&&saved.progress.length<=100,'BAD_DEMO_SAVE');
  const events=[],orders=new Map(),refunds=new Map(),active=new Map();
  const service=await createEntitlementService({registry,ledger,offers,lookupPaidOrder:async id=>orders.get(id),lookupRefund:async id=>refunds.get(id),getBlob:async digest=>blobs.get(digest)});
+ check(typeof service.listOwnedBooks==='function'&&typeof service.ownedManifest==='function','SHELF_VERSION_MISMATCH');
  const k=(r,o)=>r+'|'+o;
  async function apply(event){
   check(event&&readers.includes(event.readerId)&&['buy','refund'].includes(event.type)&&Object.keys(event).length===3,'BAD_DEMO_EVENT');
