@@ -1,13 +1,14 @@
-import {issueInput,issueText} from './issue-limit.mjs?v=0310';
-import {saleInput,saleText,trialSpec,unitLabel,formatUnit,purchaseReadiness,isCopyMode,fixedCopyPrice,offerPriceText} from './sales.mjs?v=0310';
-import {typeLabel,editionContents,productAssortment,workAssortment,createMissingSingles,bundleSources,appendVolumeEntries} from './assortment.mjs?v=0310';
-import {empty,createProduct,updateProduct,importData,products,editions,newSample} from './model.mjs?v=0310';
-import {catalog,saveEntity,addEpisodeRange,attachSeries,detachSeries} from './catalog.mjs?v=0310';
-import {openStore} from './storage.mjs?v=0310';
+import {createRevisionProduct} from './model.mjs?v=0311';
+import {issueInput,issueText} from './issue-limit.mjs?v=0311';
+import {saleInput,saleText,trialSpec,unitLabel,formatUnit,purchaseReadiness,isCopyMode,fixedCopyPrice,offerPriceText} from './sales.mjs?v=0311';
+import {typeLabel,editionContents,productAssortment,workAssortment,createMissingSingles,bundleSources,appendVolumeEntries} from './assortment.mjs?v=0311';
+import {empty,createProduct,updateProduct,importData,products,editions,newSample} from './model.mjs?v=0311';
+import {catalog,saveEntity,addEpisodeRange,attachSeries,detachSeries} from './catalog.mjs?v=0311';
+import {openStore} from './storage.mjs?v=0311';
 import {priceInput,priceText} from './pricing.mjs';
-import {upgrade,trashItem,isTrashed,planFor,contentChoices,makeCover,savePlan,standardEdition,tableFor,blockedIds} from './draft-meta.mjs?v=0310';
+import {upgrade,trashItem,isTrashed,planFor,contentChoices,makeCover,savePlan,standardEdition,tableFor,blockedIds} from './draft-meta.mjs?v=0311';
 const $=id=>document.getElementById(id),admin=new URLSearchParams(location.search).get('view')==='admin';
-let store,record={revision:0,state:empty()},selected=null,busy=false,section='products',kind='work',catalogId=null,bulkWorkId=null,screen='productList',planVolume=null,planEntries=[],coverChange=undefined,coverToken=0,assortWork=null,chosenSingles=new Set(),storedTrialUnit=null,priceReference=false,lastSaleMode="unset",previousEditablePrice=null;
+let store,record={revision:0,state:empty()},selected=null,busy=false,section='products',kind='work',catalogId=null,bulkWorkId=null,screen='productList',planVolume=null,planEdition=null,planEntries=[],coverChange=undefined,coverToken=0,assortWork=null,chosenSingles=new Set(),storedTrialUnit=null,priceReference=false,lastSaleMode="unset",previousEditablePrice=null;
 const val=id=>$(id).value;
 const stateLabel={draft:'下書き',archived:'保管済み',reference:'参照のみ'};
 const kinds={work:'作品',series:'シリーズ',episode:'話',volume:'巻・合本'};
@@ -82,12 +83,12 @@ function formSale(){const spec=formTrialSpec();return saleInput(val('saleMode'),
 function productMode(){if(screen!=='editor')return;$('newFields').hidden=val('mode')!=='new';$('existingFields').hidden=val('mode')!=='existing';$('save').disabled=busy||(!selected&&val('mode')==='existing'&&!val('edition'));syncPrice();syncSale();paintComposition(selected?products(record.state).find(p=>p.id===selected)?.editionId:val('mode')==='existing'?val('edition'):'')}
 function productList(){selected=null;options('productWork',catalog(record.state).works.map(w=>({id:w.id,title:w.title})),val('productWork'),'すべて');renderProducts();show('productList')}
 function newProduct(editionId=''){
- selected=null;$('form').reset();delete $('productLabel').dataset.manual;$('formTitle').textContent='新規商品';$('createFields').hidden=false;$('identity').hidden=true;$('archive').hidden=true;$('productDelete').hidden=true;$('productLabel').readOnly=false;$('note').readOnly=false;$('save').hidden=false;$('save').textContent='下書きを登録';showPrice(null);showSale(null);showIssue(null);
+ selected=null;$('revisionCreate').hidden=$('revisionPlan').hidden=true;$('form').reset();delete $('productLabel').dataset.manual;$('formTitle').textContent='新規商品';$('createFields').hidden=false;$('identity').hidden=true;$('archive').hidden=true;$('productDelete').hidden=true;$('productLabel').readOnly=false;$('note').readOnly=false;$('save').hidden=false;$('save').textContent='下書きを登録';showPrice(null);showSale(null);showIssue(null);
  options('edition',editions(record.state).map(e=>({id:e.id,title:e.label})),editionId,'版を選択');
  if(editionId){$('mode').value='existing';$('productLabel').value=editions(record.state).find(e=>e.id===editionId)?.label||''}
  show('editor',true);productMode()
 }
-function editProduct(id){const p=products(record.state).find(x=>x.id===id);if(!p)return;selected=id;$('createFields').hidden=true;$('identity').hidden=false;$('identity').textContent=p.target+'\n商品ID：'+p.id+'\n版ID：'+p.editionId;$('formTitle').textContent=p.state==='reference'?'参照商品':'商品下書き';$('productLabel').value=p.label;$('note').value=p.note;$('productLabel').readOnly=p.state==='reference';$('note').readOnly=p.state==='reference';$('archive').hidden=p.state==='reference';$('productDelete').hidden=p.state==='reference';$('archive').textContent=p.state==='archived'?'下書きに戻す':'保管する';$('save').hidden=p.state==='reference';$('save').textContent='変更を保存';$('save').disabled=busy;showPrice(p.price,p.state==='reference');paintComposition(p.editionId);show('editor',true);showSale(p.sale,p.state==='reference');showIssue(p.issueLimit,p.state==='reference')}
+function editProduct(id){const p=products(record.state).find(x=>x.id===id);if(!p)return;selected=id;const ed=record.state.registry.editions.find(e=>e.id===p.editionId);const editable=p.state!=='reference'&&!blockedIds(record.state).has(ed.target.id);$('revisionCreate').hidden=!editable;$('revisionPlan').hidden=!editable||ed.target.type!=='volume';$('createFields').hidden=true;$('identity').hidden=false;$('identity').textContent=p.target+'\n商品ID：'+p.id+'\n版ID：'+p.editionId;$('formTitle').textContent=p.state==='reference'?'参照商品':'商品下書き';$('productLabel').value=p.label;$('note').value=p.note;$('productLabel').readOnly=p.state==='reference';$('note').readOnly=p.state==='reference';$('archive').hidden=p.state==='reference';$('productDelete').hidden=p.state==='reference';$('archive').textContent=p.state==='archived'?'下書きに戻す':'保管する';$('save').hidden=p.state==='reference';$('save').textContent='変更を保存';$('save').disabled=busy;showPrice(p.price,p.state==='reference');paintComposition(p.editionId);show('editor',true);showSale(p.sale,p.state==='reference');showIssue(p.issueLimit,p.state==='reference')}
 function catalogList(k=kind,parent=''){
  kind=k;const data=catalog(record.state);$('catalogNew').textContent='＋ '+kinds[k]+'登録';
  for(const [key,id] of Object.entries(kindId))$(id).classList.toggle('active',k===key);
@@ -144,6 +145,11 @@ $('form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{
  else{const x=createProduct(record.state,{mode:val('mode'),title:val('title'),author:val('author'),language:val('language'),description:val('description'),contentType:val('contentType'),editionId:val('edition'),productLabel:val('productLabel'),note:val('note'),price:priceInput(val('priceMode'),val('priceAmount')),sale:formSale(),issueLimit:formIssue()});await persist(x.state);status('商品を下書き登録しました。')}
  $('search').value='';$('filter').value='all';$('saleKind').value='all';$('productWork').value='';productList()
 })});
+$('revisionCreate').onclick=()=>action(async()=>{
+ if(!window.confirm('保存済みの内容から別の商品下書きを作成しますか？ 元の商品は変更せず、価格・販売方式・発行数は引き継ぎません。未保存の編集は含みません。'))return;
+ const result=createRevisionProduct(record.state,selected);await persist(result.state);editProduct(result.productId);status('別の改訂版を作成しました。元の商品はそのままです。')
+});
+$('revisionPlan').onclick=()=>{const p=products(record.state).find(x=>x.id===selected),e=record.state.registry.editions.find(x=>x.id===p?.editionId);if(e?.target.type==='volume'&&window.confirm('収録案の編集へ移動しますか？ 未保存の入力は破棄されます。'))openPlan(e.target.id,e.id)};
 $('archive').onclick=()=>action(async()=>{const p=products(record.state).find(x=>x.id===selected);await persist(updateProduct(record.state,selected,{productLabel:p.label,note:p.note,state:p.state==='archived'?'draft':'archived'}));$('filter').value='all';productList();status('状態を変更しました。IDは保持されています。')});
 $('catalogForm').addEventListener('submit',e=>{e.preventDefault();action(async()=>{
  const k=kind,id=catalogId;let state=record.state;
@@ -194,12 +200,12 @@ $('assortClear').onclick=()=>{chosenSingles.clear();paintAssortment()};
 $('batchMode').onchange=paintBatch;
 $('assortCreate').onclick=()=>action(async()=>{const price=priceInput(val('batchMode'),val('batchAmount')),ids=[...chosenSingles];if(!window.confirm(ids.length+'話の商品下書きを登録しますか？ 既存商品は変更しません。'))return;const result=createMissingSingles(record.state,assortWork,ids,price);await persist(result.state);chosenSingles.clear();paintAssortment();status(result.ids.length+'件の商品を登録しました。原稿・版IDはそのままです。')});
 function paintVolumeProducts(){
- const ed=standardEdition(record.state,planVolume),list=products(record.state).filter(p=>p.editionId===ed?.id);$('volumeProducts').hidden=!list.length;$('volumeProductRows').replaceChildren();
- for(const p of list)$('volumeProductRows').append(item(p.label,offerPriceText(p.price,p.sale,p.state==='reference'),stateLabel[p.state],()=>action(async()=>{await persist(savePlan(record.state,planVolume,planEntries,coverChange));editProduct(p.id);status('巻の設定を保存しました。商品名・予定価格を編集できます。')})));
+ const ed=record.state.registry.editions.find(e=>e.id===planEdition),list=products(record.state).filter(p=>p.editionId===ed?.id);$('volumeProducts').hidden=!list.length;$('volumeProductRows').replaceChildren();
+ for(const p of list)$('volumeProductRows').append(item(p.label,offerPriceText(p.price,p.sale,p.state==='reference'),stateLabel[p.state],()=>action(async()=>{await persist(savePlan(record.state,planVolume,planEntries,coverChange,planEdition));editProduct(p.id);status('巻の設定を保存しました。商品名・予定価格を編集できます。')})));
  $('planProduct').textContent=list.length?'保存して別の商品を作る':'保存して商品にする'
 }
 function currentCover(){
- const plan=planFor(record.state,planVolume);
+ const plan=planFor(record.state,planVolume,planEdition);
  return coverChange===undefined?record.state.covers.find(x=>x.digest===plan?.coverDigest):coverChange
 }
 function paintCover(){
@@ -230,14 +236,14 @@ function paintPlan(){
  }
  paintToc()
 }
-function openPlan(id){
- const v=catalog(record.state).volumes.find(x=>x.id===id),p=planFor(record.state,id);
+function openPlan(id,editionId=null){
+ const v=catalog(record.state).volumes.find(x=>x.id===id),p=planFor(record.state,id,editionId);
  if(!v||!p||v.locked){status('編集できる通常版がありません。',true);return}
- planVolume=id;planEntries=structuredClone(p.entries);coverChange=undefined;coverToken++;
- $('planTitle').textContent=v.title;$('planScope').textContent=v.scopeTitle;$('coverFile').value='';paintCover();paintPlan();paintVolumeProducts();show('planEditor',true)
+ planVolume=id;planEdition=p.editionId;planEntries=structuredClone(p.entries);coverChange=undefined;coverToken++;
+ const ed=record.state.registry.editions.find(e=>e.id===planEdition),revised=ed.kind==='revised';$('planNameEdit').hidden=$('planDelete').hidden=revised;$('planTitle').textContent=v.title+(revised?' / '+ed.label:'');$('planScope').textContent=v.scopeTitle;$('coverFile').value='';paintCover();paintPlan();paintVolumeProducts();show('planEditor',true)
 }
-function leavePlan(){return coverChange===undefined&&JSON.stringify(planEntries)===JSON.stringify(planFor(record.state,planVolume)?.entries)||window.confirm('保存していない巻の設定を破棄しますか？')}
-$('planBack').onclick=()=>{if(leavePlan()){coverToken++;catalogList('volume')}};
+function leavePlan(){return coverChange===undefined&&JSON.stringify(planEntries)===JSON.stringify(planFor(record.state,planVolume,planEdition)?.entries)||window.confirm('保存していない巻の設定を破棄しますか？')}
+$('planBack').onclick=()=>{if(leavePlan()){coverToken++;if(record.state.registry.editions.find(e=>e.id===planEdition)?.kind==='revised')productList();else catalogList('volume')}};
 $('planNameEdit').onclick=()=>{if(leavePlan()){coverToken++;openCatalog('volume',planVolume)}};
 $('planAdd').onclick=()=>{const c=contentChoices(record.state,planVolume).find(x=>x.id===val('planChoice'));if(planEntries.length>=1000){status('1巻の収録案は1000件までです',true);return}if(c&&!planEntries.some(p=>p.contentId===c.id)){planEntries.push({contentId:c.id,label:c.label,toc:true});paintPlan()}};
 $('bundleChoice').onchange=()=>{$('bundleAdd').disabled=!val('bundleChoice')};
@@ -250,7 +256,7 @@ $('coverFile').onchange=()=>{const f=$('coverFile').files[0];$('coverFile').valu
  if(token===coverToken&&screen==='planEditor'){coverChange=a;paintCover();status('表紙を選択しました。巻の設定を保存してください。')}
  })};
 $('coverRemove').onclick=()=>{coverToken++;coverChange=null;paintCover()};
-async function commitPlan(product){await persist(savePlan(record.state,planVolume,planEntries,coverChange));status('表紙・収録案・目次を保存しました。');if(product)newProduct(standardEdition(record.state,planVolume).id);else catalogList('volume')}
+async function commitPlan(product){await persist(savePlan(record.state,planVolume,planEntries,coverChange,planEdition));status('表紙・収録案・目次を保存しました。');if(product)newProduct(planEdition);else if(record.state.registry.editions.find(e=>e.id===planEdition)?.kind==='revised')productList();else catalogList('volume')}
 $('planSave').onclick=()=>action(()=>commitPlan(false));$('planProduct').onclick=()=>action(()=>commitPlan(true));
 function trashName(type,x){if(type==='product'||type==='episode'||type==='volume')return x.label;return record.state.registry.bibliographies.find(b=>b.id===x.bibliographyId)?.data.title||'名称未設定'}
 function showTrash(){

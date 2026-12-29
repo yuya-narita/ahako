@@ -1,16 +1,16 @@
 // AH-03-05: derived assortment of existing IDs. No storage format change or sale.
 // Publication is not authorized by presence of any draft row.
-import {validate,products,createProduct} from './model.mjs?v=0310';
-import {isTrashed,blockedIds,planFor,contentChoices,standardEdition} from './draft-meta.mjs?v=0310';
-import {catalog} from './catalog.mjs?v=0310';
+import {validate,products,createProduct} from './model.mjs?v=0311';
+import {isTrashed,blockedIds,planFor,contentChoices,standardEdition} from './draft-meta.mjs?v=0311';
+import {catalog} from './catalog.mjs?v=0311';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 export const typeLabel={work:'作品単体',episode:'単話',volume:'単行本',anthology:'合本',magazine:'雑誌'};
 export function editionContents(state,editionId){
  const r=state.registry,e=r.editions.find(x=>x.id===editionId);check(e&&!isTrashed(state,e.target.id),'対象の版がありません');
  const t=e.target,volume=t.type==='volume'?r.volumes.find(v=>v.id===t.id):null,kind=volume?.kind||t.type;
  const title=c=>{const w=r.works.find(x=>x.id===c.workId),ep=r.episodes.find(x=>x.id===c.episodeId);return {workTitle:r.bibliographies.find(x=>x.id===w.bibliographyId)?.data.title||w.id,contentLabel:ep?.label||c.label}};
- // Nonstandard volumes have no draft plan in this phase. Never reuse standard edition by inference.
- const plan=volume&&standardEdition(state,volume.id)?.id===e.id?state.plans?.find(p=>p.editionId===e.id):null;
+ // Explicit plan for this edition only. Never reuse standard edition by inference.
+ const plan=volume?state.plans?.find(p=>p.editionId===e.id):null;
  const entries=volume?(plan?.entries||[]):r.contents.filter(c=>t.type==='episode'?c.episodeId===t.id:c.workId===t.id&&c.episodeId===null).map(c=>({contentId:c.id,label:c.label,toc:true}));
  const rows=entries.map(x=>{const c=r.contents.find(c=>c.id===x.contentId);return {...x,workId:c.workId,episodeId:c.episodeId,...title(c)}});
  return {editionId,kind,rows,coverDigest:plan?.coverDigest||null,status:rows.length?'planned':'empty',workScope:t.type==='work'?[t.id]:t.type==='episode'?[r.episodes.find(x=>x.id===t.id).workId]:volume.scope?.type==='work'?[volume.scope.id]:volume.scope?.type==='series'?r.works.filter(w=>w.seriesId===volume.scope.id).map(w=>w.id):[]};

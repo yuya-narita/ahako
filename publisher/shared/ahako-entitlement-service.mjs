@@ -1,6 +1,6 @@
 // AH-03-08: domain candidate. Real authority must instantiate this on a trusted server.
 // No local Publisher drafts, browser identity, or raw payment payload are trusted.
-import {readPlan,validateLedger,sha256} from './ahako-collection-ledger.mjs';
+import {readPlan,validateLedger,sha256,assertLedgerEvolution,verifyPlanBytes} from './ahako-collection-ledger.mjs';
 import {resolveProduct,validateRegistry} from './ahako-publication-registry.mjs';
 const require=(ok,code)=>{if(!ok)throw Object.assign(new Error(code),{code})};
 const str=x=>typeof x==='string'&&x.length>0&&x.length<=256;
@@ -14,16 +14,42 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
  validateRegistry(registry);await validateLedger(registry,ledger);
  require(typeof lookupPaidOrder==='function'&&typeof lookupRefund==='function'&&typeof getBlob==='function','MISSING_TRUSTED_ADAPTER');
  const byOffer=new Map(),grants=new Map(),refunds=new Set(),caps=new Map(),reservations=new Map(),serials=new Map();
- for(const o of offers){
-  require(str(o.id)&&!byOffer.has(o.id)&&modes.has(o.mode)&&money(o.amount)&&
-    (!['my_copy','my_copy_reader'].includes(o.mode)||o.amount===100)&&o.currency==='JPY','INVALID_OFFER');
+ async function checkedOffer(r,l,o){
+  require(str(o.id)&&modes.has(o.mode)&&money(o.amount)&&(!['my_copy','my_copy_reader'].includes(o.mode)||o.amount===100)&&o.currency==='JPY','INVALID_OFFER');
   const cap=o.issueLimit??null;
   require(cap===null||Number.isSafeInteger(cap)&&cap>=1&&cap<=100000,'INVALID_ISSUE_LIMIT');
-  require(!caps.has(o.productId)||caps.get(o.productId)===cap,'CONFLICTING_ISSUE_LIMIT');
-  caps.set(o.productId,cap);
-  const plan=await readPlan(registry,ledger,o.productId);
+  const plan=await readPlan(r,l,o.productId);
   require(o.editionId===plan.editionId&&o.digest===plan.digest,'OFFER_SNAPSHOT_MISMATCH');
-  byOffer.set(o.id,{...o,plan,target:resolveProduct(registry,o.productId).target});
+  return {...o,plan,target:resolveProduct(r,o.productId).target};
+ }
+ for(const o of offers){
+  require(!byOffer.has(o.id),'INVALID_OFFER');
+  const checked=await checkedOffer(registry,ledger,o),cap=o.issueLimit??null;
+  require(!caps.has(o.productId)||caps.get(o.productId)===cap,'CONFLICTING_ISSUE_LIMIT');
+  caps.set(o.productId,cap);byOffer.set(o.id,checked);
+ }
+ let appending=false;
+ // Trusted internal publication action; not callable by an untrusted reader.
+ // Existing offer maps and paid grants remain intact. New products only.
+ async function appendPublishedOffers(nextRegistry,nextLedger,nextOffers){
+  require(!appending,'RELEASE_IN_PROGRESS');appending=true;
+  try{
+   const r=copy(nextRegistry),l=copy(nextLedger),list=copy(nextOffers);
+   require(Array.isArray(list)&&list.length>0,'EMPTY_RELEASE');
+   await assertLedgerEvolution(registry,ledger,r,l);
+   const pending=new Map(),newCaps=new Map();
+   for(const o of list){
+    require(!byOffer.has(o.id)&&!pending.has(o.id)&&!caps.has(o.productId),'EXISTING_OFFER_OR_PRODUCT');
+    const cap=o.issueLimit??null;
+    require(!newCaps.has(o.productId)||newCaps.get(o.productId)===cap,'CONFLICTING_ISSUE_LIMIT');
+    const checked=await checkedOffer(r,l,o);
+    await verifyPlanBytes(checked.plan,getBlob);
+    pending.set(o.id,checked);newCaps.set(o.productId,cap);
+   }
+   // No await between commit steps. Payment/refund operations keep old state.
+   registry=r;ledger=l;for(const [id,o] of pending)byOffer.set(id,o);for(const [id,cap] of newCaps)caps.set(id,cap);
+   return {added:pending.size};
+  }finally{appending=false}
  }
  const deny=()=>({allowed:false});
  function resolve(readerId,productId,revisionId){
@@ -161,5 +187,5 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
   if(!resolve(readerId,productId,revisionId))return deny();
   return {allowed:true,bytes:snapshot};
  }
- return Object.freeze({grantPaidOrder,recordVerifiedRefund,authorize,owns,readFile,purchaseCheck,preparePurchase,inventory,serialFor,reserveCheckout,cancelReservation});
+ return Object.freeze({grantPaidOrder,recordVerifiedRefund,authorize,owns,readFile,purchaseCheck,preparePurchase,inventory,serialFor,reserveCheckout,cancelReservation,appendPublishedOffers});
 }

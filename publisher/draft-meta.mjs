@@ -35,7 +35,7 @@ export function contentChoices(s,volumeId){
  }).sort((a,b)=>a.workTitle.localeCompare(b.workTitle,'ja')||a.number-b.number);
 }
 export const standardEdition=(s,volumeId)=>s.registry.editions.find(e=>e.target.type==='volume'&&e.target.id===volumeId&&e.kind==='standard');
-export const planFor=(s,volumeId)=>{const ed=standardEdition(s,volumeId);return ed?(s.plans||[]).find(p=>p.editionId===ed.id)||{editionId:ed.id,coverDigest:null,entries:[]}:null};
+export const planFor=(s,volumeId,editionId=null)=>{const ed=editionId?s.registry.editions.find(e=>e.id===editionId&&e.target.type==='volume'&&e.target.id===volumeId):standardEdition(s,volumeId);return ed?(s.plans||[]).find(p=>p.editionId===ed.id)||{editionId:ed.id,coverDigest:null,entries:[]}:null};
 const maxBytes=1024*1024,maxTotal=8*1024*1024;
 function coverShape(a){
  check(exact(a,['digest','mime','base64'])&&/^[a-f0-9]{64}$/.test(a.digest)&&['image/png','image/jpeg','image/webp'].includes(a.mime)&&typeof a.base64==='string'&&a.base64.length<=Math.ceil(maxBytes/3)*4&&a.base64.length>0&&a.base64.length%4===0,'表紙データが不正です');return a.base64.length/4*3-(a.base64.endsWith('==')?2:a.base64.endsWith('=')?1:0)
@@ -67,15 +67,15 @@ export function validateMeta(s){
  const usedPlans=new Set();
  for(const p of s.plans){
   check(exact(p,['editionId','coverDigest','entries'])&&!usedPlans.has(p.editionId)&&Array.isArray(p.entries)&&p.entries.length<=1000&&(p.coverDigest===null||covers.has(p.coverDigest)),'収録案が不正です');usedPlans.add(p.editionId);
-  const t=targetOf(r,p.editionId),v=findRow(r,'volume',t?.id);check(t?.type==='volume'&&v&&standardEdition(s,v.id)?.id===p.editionId&&!blocked.has(v.id),'収録案の巻は編集できません');
+  const t=targetOf(r,p.editionId),v=findRow(r,'volume',t?.id);check(t?.type==='volume'&&v&&(standardEdition(s,v.id)?.id===p.editionId||r.editions.find(e=>e.id===p.editionId)?.kind==='revised'&&r.products.some(pr=>pr.editionId===p.editionId&&s.drafts.some(d=>d.productId===pr.id)))&&!blocked.has(v.id),'収録案の巻は編集できません');
   const seen=new Set();
   for(const x of p.entries){const c=r.contents.find(c=>c.id===x?.contentId);check(exact(x,['contentId','label','toc'])&&c&&inScope(r,v,c)&&!seen.has(x.contentId)&&typeof x.label==='string'&&x.label.trim()&&x.label.length<=200&&typeof x.toc==='boolean','収録作品・順序・目次が不正です');seen.add(x.contentId);if(active(v.id))check(availableContent(s,c),'収録中の話・作品です。巻の収録から外してから削除してください')}
  }
  return s
 }
-export function savePlan(before,volumeId,entries,cover){
- const s=structuredClone(upgrade(before)),v=findRow(s.registry,'volume',volumeId),ed=standardEdition(s,volumeId);check(v&&ed&&!isTrashed(s,volumeId)&&!blockedIds(s).has(volumeId),'編集できる通常版がありません');
- const old=planFor(s,volumeId);let coverDigest=old.coverDigest;
+export function savePlan(before,volumeId,entries,cover,editionId=null){
+ const s=structuredClone(upgrade(before)),v=findRow(s.registry,'volume',volumeId),ed=editionId?s.registry.editions.find(e=>e.id===editionId&&e.target.type==='volume'&&e.target.id===volumeId):standardEdition(s,volumeId);check(v&&ed&&(ed.kind==='standard'||ed.kind==='revised'&&s.registry.products.some(p=>p.editionId===ed.id&&s.drafts.some(d=>d.productId===p.id&&!isTrashed(s,p.id))))&&!isTrashed(s,volumeId)&&!blockedIds(s).has(volumeId),'編集できる通常版がありません');
+ const old=planFor(s,volumeId,ed.id);let coverDigest=old.coverDigest;
  if(cover===null)coverDigest=null;
  else if(cover){coverBytes(cover);const existing=s.covers.find(a=>a.digest===cover.digest);if(existing)check(existing.base64===cover.base64&&existing.mime===cover.mime,'表紙IDが競合しています');else s.covers.push(structuredClone(cover));coverDigest=cover.digest}
  const next={editionId:ed.id,coverDigest,entries:structuredClone(entries)};

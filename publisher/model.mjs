@@ -2,10 +2,10 @@
 import {emptyRegistry,validateRegistry,addRecord,assertCompatibleEvolution,resolveProduct} from './shared/ahako-publication-registry.mjs';
 import {bibliographyFromInput} from './shared/ahako-bibliography.mjs';
 import {normalizeTag} from './shared/ahako-language.mjs';
-import {upgrade,isTrashed,validateMeta} from './draft-meta.mjs?v=0310';
-import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs?v=0310';
-import {saleFor,validateSales,writeDraftSale} from './sales.mjs?v=0310';
-import {issueLimitFor,validateIssueLimits,writeIssueLimit} from './issue-limit.mjs?v=0310';
+import {upgrade,isTrashed,validateMeta,blockedIds} from './draft-meta.mjs?v=0311';
+import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs?v=0311';
+import {saleFor,validateSales,writeDraftSale} from './sales.mjs?v=0311';
+import {issueLimitFor,validateIssueLimits,writeIssueLimit} from './issue-limit.mjs?v=0311';
 const clone=structuredClone;
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
@@ -47,6 +47,20 @@ export function createProduct(before,input){
  if(input.sale!==undefined)writeDraftSale(s,productId,input.sale);
  if(input.issueLimit!==undefined)writeIssueLimit(s,productId,input.issueLimit);
  assertCompatibleEvolution(before.registry,s.registry);validate(s);return {state:s,productId};
+}
+// AH-03-11: create a separate local draft from the saved source, without
+// copying sale terms, ownership, serial numbers or manuscript bytes.
+export function createRevisionProduct(before,sourceProductId){
+ validate(before);const s=clone(upgrade(before)),p=s.registry.products.find(p=>p.id===sourceProductId);
+ check(p&&s.drafts.some(d=>d.productId===p.id)&&!isTrashed(s,p.id),'改訂元は編集可能な下書き商品を選択してください');
+ const original=s.registry.editions.find(e=>e.id===p.editionId);
+ check(!isTrashed(s,original.target.id)&&!blockedIds(s).has(original.target.id),'参照作品は改訂できません');
+ let n=1;while(s.registry.editions.some(e=>e.target.id===original.target.id&&e.target.type===original.target.type&&e.label==='改訂版 '+n))n++;
+ const editionId=add(s,'edition',{target:clone(original.target),kind:'revised',label:'改訂版 '+n,bibliographyId:original.bibliographyId});
+ const productId=makeProduct(s,editionId,label(p.label.slice(0,200-(' 改訂版 '+n).length)+' 改訂版 '+n), '');
+ const plan=s.plans.find(x=>x.editionId===original.id);
+ if(plan)s.plans.push({...clone(plan),editionId});
+ assertCompatibleEvolution(before.registry,s.registry);validate(s);return {state:s,productId,editionId,sourceEditionId:original.id};
 }
 export function updateProduct(before,id,{productLabel,note,state,price,sale,issueLimit}){
  validate(before);const s=clone(upgrade(before)),d=s.drafts.find(x=>x.productId===id);check(d&&!isTrashed(s,id),'参照商品・削除済み商品は編集できません');

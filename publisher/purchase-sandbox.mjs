@@ -1,8 +1,8 @@
 // Synthetic reader sandbox ONLY. No network, payment provider, production access or real manuscripts.
 // Public preview range is computed from a verified unit layout; an actual server must separately
 // build/sanitize and serve preview-only assets. Never include a full protected manuscript in client JS.
-import {unitLabel,isCopyMode,fixedCopyPrice} from './sales.mjs?v=0310';
-import {priceLimits} from './pricing.mjs?v=0310';
+import {unitLabel,isCopyMode,fixedCopyPrice} from './sales.mjs?v=0311';
+import {priceLimits} from './pricing.mjs?v=0311';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 export function resolveTrialRange(policy,layout){
  check(policy?.mode==='purchase'&&layout&&Object.hasOwn(unitLabel,layout.unit)&&Number.isSafeInteger(layout.total)&&layout.total>0,'実原稿の範囲を確認できません');

@@ -1,4 +1,4 @@
-import {fixture} from './entitlement-fixture.mjs?v=0310';
+import {fixture} from './entitlement-fixture.mjs?v=0311';
 const $=id=>document.getElementById(id);
 const readers=['reader-a','reader-b','reader-c'],names=['読者 A','読者 B','読者 C'];
 let f,busy=false,active=new Map(),history=[];
