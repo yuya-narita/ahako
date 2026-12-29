@@ -50,3 +50,50 @@
 #wizEntries input[type=checkbox]{display:inline-block;width:18px;min-height:18px;height:18px;vertical-align:middle;margin:0 8px 0 0;accent-color:var(--green)}
 #wizEntries details label{margin-bottom:8px}
 #wizReview ol{max-height:250px;overflow:auto;overflow-wrap:anywhere}
+
+/* AH-03-UI-04: task-first author UI. Admin retains the full legacy forms. */
+.author-home,.workspace>.book-view{max-width:760px;margin:auto}
+.author-home>h2{font-size:21px;margin:10px 0 18px}
+.task-grid,.work-tasks{display:grid;gap:11px}
+.task{display:grid;grid-template-columns:42px minmax(0,1fr) 18px;gap:13px;align-items:center;text-align:left;border:1px solid #dce2da;background:#fff;border-radius:11px;min-height:82px;padding:16px;width:100%;color:var(--ink)}
+.task:hover:not(:disabled){background:#f5faf6;border-color:#8ba996;filter:none}
+.task-icon{display:grid;place-items:center;width:40px;height:40px;background:#e7f0eb;color:var(--green);border-radius:10px;font-size:23px;font-weight:500}
+.task strong,.task small{display:block}
+.task strong{font-size:17px;font-weight:700}
+.task small{color:var(--muted);font-size:12px;margin-top:5px;font-weight:400}
+.task-arrow{font-size:24px;color:var(--muted);text-align:right;font-weight:400}
+.home-secondary{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+.home-secondary button{font-weight:500;background:transparent}
+.work-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0 20px}
+.work-stats>div{padding:12px;background:#f0f5f0;border-radius:9px;min-width:0}
+.work-stats strong,.work-stats small{display:block;overflow-wrap:anywhere}
+.work-stats small{font-size:12px;color:var(--muted)}
+.work-stats strong{font-size:22px;color:var(--green);margin-top:5px}
+.work-tasks{margin-bottom:22px}
+.work-tasks .task{min-height:62px;padding:9px 12px;font-size:16px}
+.hub-part>summary{font-size:15px;padding:3px 0 8px}
+.hub-part>.actions{margin-top:12px}
+#hubAdvanced h3{margin-top:20px}
+.reader-preview{border:1px solid #dce3d7;border-radius:12px;background:#fff;padding:18px;min-width:0;margin:14px 0}
+.preview-hero{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:start}
+.preview-cover,.preview-cover-placeholder{width:132px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;object-fit:contain;background:#edf1eb;border:1px solid #c9d6ca}
+.preview-cover-placeholder{display:flex;flex-direction:column;justify-content:space-between;padding:12px;background:#285646;color:#fff;border-left:5px solid #173b2e;overflow:hidden}
+.preview-cover-placeholder strong{font-family:serif;line-height:1.5;font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.preview-cover-placeholder small{font-size:11px}
+.preview-info{min-width:0;overflow-wrap:anywhere}
+.preview-info h3{font-size:22px;margin:5px 0 10px;line-height:1.4}
+.preview-info p{font-size:13px;margin:6px 0}
+.preview-price{font-size:21px;color:var(--green);display:block;margin:12px 0}
+.preview-cta{background:#e8eeea;color:#3f6150;text-align:center;padding:8px;border-radius:7px;font-weight:650}
+.preview-description{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:20px}
+.preview-conditions{background:#f7f8f5;padding:10px 12px;border-radius:8px;margin-top:15px}
+.preview-conditions p{margin:3px 0;font-size:13px}
+.reader-preview ol{padding-left:25px;max-height:260px;overflow:auto;overflow-wrap:anywhere}
+.preview-trial h3{font-size:15px;margin:15px 0 5px}
+.preview-trial{border-bottom:1px solid var(--line)}
+.reader-preview>.notice{margin-top:12px}
+.book-actions button{width:100%}
+#bookAdvanced .actions{margin-top:12px}
+#productFilters{margin:4px 0 16px}
+#productFilters>.filters{margin-top:14px}
+@media(max-width:540px){.task{grid-template-columns:36px minmax(0,1fr) 12px;padding:12px;gap:9px}.task-icon{width:34px;height:34px;font-size:20px}.task strong{font-size:15px}.work-stats{gap:5px}.work-stats>div{padding:9px 8px}.work-stats strong{font-size:18px}.preview-hero{grid-template-columns:94px minmax(0,1fr);gap:12px}.preview-cover,.preview-cover-placeholder{width:94px}.preview-cover-placeholder{padding:8px}.preview-info h3{font-size:17px}.preview-price{font-size:18px}.reader-preview{padding:12px}}
