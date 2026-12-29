@@ -1,22 +1,39 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱 | 商品登録</title><link rel="stylesheet" href="style.css?v=0312"><script type="module" src="app.mjs?v=0312"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱 | 商品登録</title><link rel="stylesheet" href="style.css?v=03ui02"><script type="module" src="app.mjs?v=03ui02"></script></head>
 <body><header><div class="wrap head"><a href="./" class="brand">あ箱 <span id="surface">Publisher</span></a><nav><a id="pubNav" href="./">制作・出版</a><a id="adminNav" href="?view=admin">商品管理</a></nav></div></header>
 <main class="wrap">
- <div class="intro"><div><p class="eyebrow">AHAKO / AH-03-13</p><h1 id="heading">商品登録</h1><p>商品ごとに通常購入またはMY COPYを選択します。</p></div><span class="pill">ローカル下書き版</span></div>
+ <div class="intro"><div><p class="eyebrow">AHAKO / AH-03-UI-02</p><h1 id="heading">商品登録</h1><p>作品を整理して、販売する本を作ります。</p></div><span class="pill">ローカル下書き版</span></div>
  <div class="notice">この画面の登録は端末内の下書きです。公開中の作品・販売価格・購入権限は変更されません。</div>
+ <details class="publisher-checks"><summary>動作確認・テスト用の見本</summary>
  <p><a class="demo-link" href="commerce-check.html?v=0313">決済・権限の自動回帰テスト</a></p>
  <p><a class="demo-link" href="shelf-demo.html?v=0312a">読者の所有本棚・読書再開の見本</a></p>
  <p><a class="demo-link" href="revision-demo.html">版固定・改訂の見本</a></p>
  <p><a class="demo-link" href="issue-demo.html">限定版・発行数の見本</a></p>
  <p><a class="demo-link" href="entitlement-demo.html">購入済みの話・巻を確認する（重複購入の見本）</a></p>
+ </details>
  <div id="status" role="status" aria-live="polite" class="status">読み込み中…</div>
  <div class="workspace" id="workspace" inert>
- <div id="tabs" class="tabs"><button id="tabProducts" type="button" class="active">商品管理</button><button id="tabCatalog" type="button">作品・シリーズ管理</button><button id="tabTrash" type="button">ごみ箱 <span id="trashCount"></span></button></div>
- <section class="card list" id="productList"><div class="sectionhead"><h2>商品一覧 <span id="count" class="count">0</span></h2><button id="new" type="button" class="primary">＋ 商品登録</button></div>
+ <div id="tabs" class="tabs"><button id="tabWorks" type="button" class="active">作品</button><button id="tabProducts" type="button">販売する本</button><button id="tabCatalog" type="button">詳細管理</button><button id="tabTrash" type="button">ごみ箱 <span id="trashCount"></span></button></div>
+ <section class="card work-hub" id="worksHome" hidden>
+  <div class="sectionhead"><div><h2>作品一覧 <span id="worksCount" class="count"></span></h2><p class="muted">作品を選んで、話の追加や本の作成を行います。</p></div><button id="workNew" class="primary" type="button">＋ 作品を登録</button></div>
+  <label class="work-search">作品を探す<input id="workSearch" type="search" placeholder="作品名・著者名・形式"></label>
+  <div id="worksRows" class="works-grid"></div><div id="worksPager" class="work-pager"></div>
+  <div class="hub-admin"><button type="button" id="workBackup">台帳の読み込み・バックアップ</button></div>
+ </section>
+ <section class="card work-hub" id="workDetail" hidden>
+  <button id="workBack" type="button" class="back">‹ 作品一覧へ戻る</button>
+  <div class="work-heading"><div class="work-heading-main"><span id="hubFormat" class="tag"></span><h2 id="hubTitle"></h2><p id="hubMeta" class="muted"></p><p id="hubDescription" class="muted"></p></div><div class="actions"><button type="button" id="hubEdit">作品情報</button><button type="button" class="primary" id="hubNewVolume">＋ 巻・合本を作る</button></div></div>
+  <div id="hubReference" class="notice" hidden>参照専用の作品です。既存の権利や公開情報を保護するため、この画面から追加・変更はできません。</div>
+  <div class="hub-part"><div class="sectionhead"><div><h3>原稿・話 <span id="hubEpisodeCount" class="count"></span></h3><p class="muted">原稿の登録情報です。原稿本体の取り込みは未接続です。</p></div><div class="actions"><button id="hubAddEpisode" class="primary" type="button">＋ 話を追加</button><button id="hubBulk" type="button">一括追加</button></div></div>
+  <div id="hubEpisodeRows"></div><div id="hubEpisodePager" class="work-pager"></div><div class="actions"><button id="hubBatch" type="button">複数の単話を一括商品化</button><button id="hubStandalone" type="button">作品単体を商品にする</button></div></div>
+  <div class="hub-part"><div class="sectionhead"><h3>巻・合本・雑誌 <span id="hubVolumeCount" class="count"></span></h3></div><div id="hubVolumeRows"></div><div id="hubVolumePager" class="work-pager"></div></div>
+  <div class="hub-part"><div class="sectionhead"><h3>この作品に関連する本 <span id="hubBookCount" class="count"></span></h3></div><div id="hubBookRows"></div><div id="hubBookPager" class="work-pager"></div></div>
+ </section>
+ <section class="card list" id="productList"><div class="sectionhead"><h2>販売する本 <span id="count" class="count">0</span></h2><button id="new" type="button" class="primary">＋ 商品登録</button></div>
  <div class="filters"><label>検索<input id="search" type="search" placeholder="作品名・商品名"></label><label>状態<select id="filter"><option value="all">すべて</option><option value="draft">下書き</option><option value="reference">参照のみ</option><option value="archived">保管済み</option><option value="unpriced">価格未設定の下書き</option></select></label></div>
  <div class="filters"><label>商品種類<select id="saleKind"><option value="all">すべて</option><option value="episode">単話</option><option value="volume">単行本</option><option value="anthology">合本</option><option value="magazine">雑誌</option><option value="work">作品単体</option></select></label><label>対象・収録作品<select id="productWork"></select></label></div>
  <div id="rows" class="rows"></div>
- <details><summary>台帳の読み込み・バックアップ</summary><p>AH-01の作品・版・商品ID台帳、またはこの画面のバックアップを読み込めます。同じIDの異なる内容は上書きしません。</p>
+ <details id="backupDetails"><summary>台帳の読み込み・バックアップ</summary><p>AH-01の作品・版・商品ID台帳、またはこの画面のバックアップを読み込めます。同じIDの異なる内容は上書きしません。</p>
  <div class="actions"><label class="button file">JSONを読み込む<input id="importFile" type="file" accept=".json,application/json"></label><button id="sample" type="button">見本台帳を追加</button><button id="backup" type="button">バックアップ保存</button><button id="registry" type="button">全ID台帳（ごみ箱含む）</button></div>
  <p class="muted">ブラウザを変更する場合は、先にバックアップを保存してください。原稿は含まれません。価格・販売設定・発行数・表紙・収録案・ごみ箱はバックアップに含まれます。</p></details>
  </section>
@@ -100,5 +117,5 @@
  </section>
  <section class="card" id="trashList" hidden><div class="sectionhead"><h2>ごみ箱</h2></div><p>一覧から外した下書きです。復元すると同じIDのまま戻ります。元の公開作品は変更されません。</p><div id="trashRows"></div></section>
  </div>
- <footer>AH-03-13 · 出版台帳・商品登録 / 既存販売機能とは独立</footer>
+ <footer>AH-03-UI-02 · 出版台帳・商品登録 / 既存販売機能とは独立</footer>
 </main></body></html>
