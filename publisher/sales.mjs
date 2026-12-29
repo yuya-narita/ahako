@@ -1,5 +1,5 @@
 // AH-03-07: local purchase and MY COPY policy only. Never use browser drafts as commerce authority.
-import {priceFor,priceLimits} from './pricing.mjs?v=0311';
+import {priceFor,priceLimits} from './pricing.mjs?v=0312';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
 export const unitLabel=Object.freeze({entry:'収録話・作品',page:'ページ',scene:'Scene',block:'本文ブロック',second:'秒'});

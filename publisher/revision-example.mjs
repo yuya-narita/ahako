@@ -1,5 +1,5 @@
 // All material is fictional. Real publication and payments are not connected.
-import {fixture} from './entitlement-fixture.mjs?v=0311';
+import {fixture} from './entitlement-fixture.mjs?v=0312';
 import {forkReleasedEdition,compareEdition,finalizeRelease} from './shared/ahako-revision-release.mjs';
 import {registerRevision,setDraft,readPlan} from './shared/ahako-collection-ledger.mjs';
 export async function revisionExample(){

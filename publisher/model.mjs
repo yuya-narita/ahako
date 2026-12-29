@@ -2,10 +2,10 @@
 import {emptyRegistry,validateRegistry,addRecord,assertCompatibleEvolution,resolveProduct} from './shared/ahako-publication-registry.mjs';
 import {bibliographyFromInput} from './shared/ahako-bibliography.mjs';
 import {normalizeTag} from './shared/ahako-language.mjs';
-import {upgrade,isTrashed,validateMeta,blockedIds} from './draft-meta.mjs?v=0311';
-import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs?v=0311';
-import {saleFor,validateSales,writeDraftSale} from './sales.mjs?v=0311';
-import {issueLimitFor,validateIssueLimits,writeIssueLimit} from './issue-limit.mjs?v=0311';
+import {upgrade,isTrashed,validateMeta,blockedIds} from './draft-meta.mjs?v=0312';
+import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs?v=0312';
+import {saleFor,validateSales,writeDraftSale} from './sales.mjs?v=0312';
+import {issueLimitFor,validateIssueLimits,writeIssueLimit} from './issue-limit.mjs?v=0312';
 const clone=structuredClone;
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));

@@ -20,7 +20,9 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
   require(cap===null||Number.isSafeInteger(cap)&&cap>=1&&cap<=100000,'INVALID_ISSUE_LIMIT');
   const plan=await readPlan(r,l,o.productId);
   require(o.editionId===plan.editionId&&o.digest===plan.digest,'OFFER_SNAPSHOT_MISMATCH');
-  return {...o,plan,target:resolveProduct(r,o.productId).target};
+  const identity=resolveProduct(r,o.productId),edition=r.editions.find(e=>e.id===identity.editionId),product=r.products.find(p=>p.id===o.productId);
+  const volume=identity.target.type==='volume'?r.volumes.find(v=>v.id===identity.target.id):null;
+  return {...o,plan,target:identity.target,book:{label:product.label,editionLabel:edition.label,editionKind:edition.kind,kind:volume?.kind||identity.target.type}};
  }
  for(const o of offers){
   require(!byOffer.has(o.id),'INVALID_OFFER');
@@ -67,6 +69,26 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
  }
  function owns(readerId,productId){
   return str(readerId)&&str(productId)&&[...grants].some(([id,g])=>!refunds.has(id)&&g.readerId===readerId&&g.productId===productId);
+ }
+ // AH-03-12: only active paid grants are listed. No draft, overlap, trial,
+ // pending reservation or refunded grant can appear as an owned product.
+ function ownedOffer(readerId,productId){
+  if(!str(readerId)||!str(productId))return null;
+  for(const [id,g] of grants)if(!refunds.has(id)&&g.readerId===readerId&&g.productId===productId)return byOffer.get(g.offerId);
+  return null;
+ }
+ function ownedBook(readerId,productId){
+  const o=ownedOffer(readerId,productId);if(!o)return null;
+  return {...copy(o.book),productId,editionId:o.editionId,digest:o.digest,mode:o.mode,entryCount:o.plan.entries.length,serial:serialFor(readerId,productId)};
+ }
+ function listOwnedBooks(readerId){
+  if(!str(readerId))return [];
+  const ids=new Set();for(const [id,g] of grants)if(!refunds.has(id)&&g.readerId===readerId)ids.add(g.productId);
+  return [...ids].map(id=>ownedBook(readerId,id)).filter(Boolean);
+ }
+ function ownedManifest(readerId,productId){
+  const o=ownedOffer(readerId,productId);if(!o)return null;
+  return {...ownedBook(readerId,productId),entries:o.plan.entries.map(e=>({index:e.index,revisionId:e.revisionId,contentId:e.contentId,label:e.label,role:e.role,toc:e.toc,format:e.format,entryPath:e.entryPath}))};
  }
  // AH-03-09: overlap is a purchase advisory, not an alternative entitlement.
  // Only paid, non-refunded grants of this authenticated reader are considered.
@@ -187,5 +209,5 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
   if(!resolve(readerId,productId,revisionId))return deny();
   return {allowed:true,bytes:snapshot};
  }
- return Object.freeze({grantPaidOrder,recordVerifiedRefund,authorize,owns,readFile,purchaseCheck,preparePurchase,inventory,serialFor,reserveCheckout,cancelReservation,appendPublishedOffers});
+ return Object.freeze({grantPaidOrder,recordVerifiedRefund,authorize,owns,readFile,purchaseCheck,preparePurchase,inventory,serialFor,reserveCheckout,cancelReservation,appendPublishedOffers,listOwnedBooks,ownedManifest});
 }

@@ -1,6 +1,6 @@
 // All data generated here is fictional; no local drafts or actual reader records.
-import {empty,createProduct} from './model.mjs?v=0311';
-import {saveEntity,addEpisodeRange} from './catalog.mjs?v=0311';
+import {empty,createProduct} from './model.mjs?v=0312';
+import {saveEntity,addEpisodeRange} from './catalog.mjs?v=0312';
 import {emptyLedger,registerRevision,setDraft,freezeEdition,readPlan} from './shared/ahako-collection-ledger.mjs';
 import {createEntitlementService} from './shared/ahako-entitlement-service.mjs';
 export async function fixture({limited=false}={}){
