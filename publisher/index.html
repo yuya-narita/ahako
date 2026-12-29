@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱 | 商品登録</title><link rel="stylesheet" href="style.css?v=03ui02"><script type="module" src="app.mjs?v=03ui02"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>あ箱 | 商品登録</title><link rel="stylesheet" href="style.css?v=03ui03"><script type="module" src="app.mjs?v=03ui03"></script></head>
 <body><header><div class="wrap head"><a href="./" class="brand">あ箱 <span id="surface">Publisher</span></a><nav><a id="pubNav" href="./">制作・出版</a><a id="adminNav" href="?view=admin">商品管理</a></nav></div></header>
 <main class="wrap">
- <div class="intro"><div><p class="eyebrow">AHAKO / AH-03-UI-02</p><h1 id="heading">商品登録</h1><p>作品を整理して、販売する本を作ります。</p></div><span class="pill">ローカル下書き版</span></div>
+ <div class="intro"><div><p class="eyebrow">AHAKO / AH-03-UI-03</p><h1 id="heading">商品登録</h1><p>作品を整理して、販売する本を作ります。</p></div><span class="pill">ローカル下書き版</span></div>
  <div class="notice">この画面の登録は端末内の下書きです。公開中の作品・販売価格・購入権限は変更されません。</div>
  <details class="publisher-checks"><summary>動作確認・テスト用の見本</summary>
  <p><a class="demo-link" href="commerce-check.html?v=0313">決済・権限の自動回帰テスト</a></p>
@@ -22,14 +22,45 @@
  </section>
  <section class="card work-hub" id="workDetail" hidden>
   <button id="workBack" type="button" class="back">‹ 作品一覧へ戻る</button>
-  <div class="work-heading"><div class="work-heading-main"><span id="hubFormat" class="tag"></span><h2 id="hubTitle"></h2><p id="hubMeta" class="muted"></p><p id="hubDescription" class="muted"></p></div><div class="actions"><button type="button" id="hubEdit">作品情報</button><button type="button" class="primary" id="hubNewVolume">＋ 巻・合本を作る</button></div></div>
+  <div class="work-heading"><div class="work-heading-main"><span id="hubFormat" class="tag"></span><h2 id="hubTitle"></h2><p id="hubMeta" class="muted"></p><p id="hubDescription" class="muted"></p></div><div class="actions"><button type="button" id="hubEdit">作品情報</button><button type="button" class="primary" id="hubWizard">＋ 本を作る</button><button type="button" id="hubNewVolume">巻・合本の詳細登録</button></div></div>
   <div id="hubReference" class="notice" hidden>参照専用の作品です。既存の権利や公開情報を保護するため、この画面から追加・変更はできません。</div>
   <div class="hub-part"><div class="sectionhead"><div><h3>原稿・話 <span id="hubEpisodeCount" class="count"></span></h3><p class="muted">原稿の登録情報です。原稿本体の取り込みは未接続です。</p></div><div class="actions"><button id="hubAddEpisode" class="primary" type="button">＋ 話を追加</button><button id="hubBulk" type="button">一括追加</button></div></div>
   <div id="hubEpisodeRows"></div><div id="hubEpisodePager" class="work-pager"></div><div class="actions"><button id="hubBatch" type="button">複数の単話を一括商品化</button><button id="hubStandalone" type="button">作品単体を商品にする</button></div></div>
   <div class="hub-part"><div class="sectionhead"><h3>巻・合本・雑誌 <span id="hubVolumeCount" class="count"></span></h3></div><div id="hubVolumeRows"></div><div id="hubVolumePager" class="work-pager"></div></div>
   <div class="hub-part"><div class="sectionhead"><h3>この作品に関連する本 <span id="hubBookCount" class="count"></span></h3></div><div id="hubBookRows"></div><div id="hubBookPager" class="work-pager"></div></div>
  </section>
- <section class="card list" id="productList"><div class="sectionhead"><h2>販売する本 <span id="count" class="count">0</span></h2><button id="new" type="button" class="primary">＋ 商品登録</button></div>
+ <section class="card wizard" id="wizard" hidden>
+ <button id="wizCancel" class="back" type="button">‹ 編集をやめる</button>
+ <h2 id="wizHeading">本を作る</h2><p id="wizWorkInfo" class="muted"></p>
+ <ol id="wizSteps" class="wizard-steps"><li id="wizStep1">1. 収録内容</li><li id="wizStep2">2. 本の情報</li><li id="wizStep3">3. 販売設定</li><li id="wizStep4">4. 確認</li></ol>
+ <div id="wizError" class="notice wizard-error" role="alert" hidden></div>
+ <div id="wizPane1">
+ <label id="wizWorkField">作品<select id="wizWork"></select></label>
+ <label id="wizKindField">本の種類<select id="wizKind"><option value="episode">単話</option><option value="volume">単行本</option><option value="anthology">合本</option><option value="magazine">雑誌</option><option value="work">作品単体</option><option value="existing-volume">登録済みの巻から作る</option></select></label>
+ <label id="wizTargetField">対象<select id="wizTarget"></select></label>
+ <p id="wizContentHint" class="muted"></p>
+ <div id="wizPick"><div class="actions"><button id="wizAll" type="button">すべて追加</button><button id="wizClear" type="button">収録を解除</button></div><div class="actions pick-content"><select id="wizChoice" aria-label="追加する話"></select><button id="wizAdd" type="button">＋ 追加</button></div></div>
+ <h3>収録内容 <span id="wizEntryCount" class="count"></span></h3><div id="wizEntries"></div>
+ </div>
+ <div id="wizPane2" hidden>
+ <label>本のタイトル<input id="wizTitle" maxlength="200"></label>
+ <p id="wizAuthor" class="muted"></p><p id="wizDescription" class="muted"></p>
+ <label id="wizVolumeNameField">巻・合本名（台帳上の名称）<input id="wizVolumeName" maxlength="200"></label>
+ <div id="wizCoverArea" class="plan-part"><h3>表紙</h3><div class="cover-area"><div id="wizCoverEmpty" class="cover-empty">表紙未設定</div><img id="wizCoverPreview" alt="表紙" hidden><div><label id="wizCoverSelect" class="button file">表紙を選択<input id="wizCoverFile" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">PNG / JPEG / WebP・1MiBまで</p><button id="wizCoverRemove" type="button">表紙を外す</button></div></div></div>
+ <details><summary>管理メモ</summary><label>備考<textarea id="wizNote" rows="3" maxlength="2000"></textarea></label></details>
+ </div>
+ <div id="wizPane3" hidden>
+ <label>販売方法<select id="wizSale"><option value="unset">未設定（後で決める）</option><option value="purchase">通常購入</option><option value="my_copy">MY COPY・100円固定</option><option value="my_copy_author">MY COPY・作者価格</option><option value="my_copy_reader">MY COPY・読者価格</option></select></label>
+ <div class="price-fields"><label>予定価格<select id="wizPrice"><option value="unset">未設定</option><option value="fixed">金額を指定</option><option value="free">無料予定</option></select></label><label id="wizAmountField">金額（円）<input id="wizAmount" inputmode="numeric" maxlength="6" placeholder="500"></label></div><p id="wizPriceHint" class="muted"></p>
+ <div id="wizTrialField"><label>試し読み<select id="wizTrial"><option value="none">なし</option><option value="prefix">先頭から一部公開</option></select></label><label id="wizTrialCountField">先頭から <span id="wizUnit"></span><input id="wizTrialCount" inputmode="numeric" maxlength="6"></label></div>
+ <div id="wizCopyField"><label>無料閲覧<select id="wizCopy"><option value="full">何度でも無料</option><option value="first_read">初読無料・再読はMY COPY</option></select></label></div>
+ <details><summary>限定発行・詳細設定</summary><label>発行数<select id="wizIssue"><option value="unlimited">上限なし</option><option value="limited">限定発行</option></select></label><label id="wizIssueCountField">限定部数<input id="wizIssueCount" inputmode="numeric" maxlength="6"></label></details>
+ <p class="muted">実際の販売・決済には反映されません。無料販売の本番設定は未接続です。</p>
+ </div>
+ <div id="wizPane4" hidden><h3>保存内容の確認</h3><div id="wizReview" class="wizard-review"></div><p id="wizReadiness" class="notice"></p><p class="muted">下書きとして保存します。公開は行われません。</p></div>
+ <div class="wizard-nav"><button id="wizPrev" type="button">前へ</button><button id="wizNext" type="button" class="primary">次へ</button><button id="wizSave" type="button" class="primary" hidden>下書きを保存</button></div>
+ </section>
+ <section class="card list" id="productList"><div class="sectionhead"><h2>販売する本 <span id="count" class="count">0</span></h2><div class="actions"><button id="newWizard" class="primary" type="button">＋ 本を作る</button><button id="new" type="button">詳細登録</button></div></div>
  <div class="filters"><label>検索<input id="search" type="search" placeholder="作品名・商品名"></label><label>状態<select id="filter"><option value="all">すべて</option><option value="draft">下書き</option><option value="reference">参照のみ</option><option value="archived">保管済み</option><option value="unpriced">価格未設定の下書き</option></select></label></div>
  <div class="filters"><label>商品種類<select id="saleKind"><option value="all">すべて</option><option value="episode">単話</option><option value="volume">単行本</option><option value="anthology">合本</option><option value="magazine">雑誌</option><option value="work">作品単体</option></select></label><label>対象・収録作品<select id="productWork"></select></label></div>
  <div id="rows" class="rows"></div>
@@ -44,7 +75,7 @@
  <label>著者名<input id="author" maxlength="160" placeholder="作者名（任意）"></label><label>作品紹介<textarea id="description" rows="3" maxlength="2000" placeholder="任意"></textarea></label></div>
  <div id="existingFields" hidden><label>収録する版<select id="edition"></select></label><p class="muted" id="editionHint">既存の版IDを再利用し、作品・素材は複製しません。</p></div></div>
  <div id="identity" hidden class="identity"></div>
- <div class="actions"><button id="revisionCreate" type="button" hidden>改訂版の下書きを作成</button><button id="revisionPlan" type="button" hidden>この版の収録案を編集</button></div>
+ <div class="actions"><button id="editWizard" type="button" hidden>かんたん編集</button><button id="revisionCreate" type="button" hidden>改訂版の下書きを作成</button><button id="revisionPlan" type="button" hidden>この版の収録案を編集</button></div>
  <div id="composition" class="composition" hidden><h3 id="compositionTitle"></h3><p id="compositionInfo" class="muted"></p><details id="compositionDetails"><summary>収録内容を見る</summary><ol id="compositionRows"></ol></details></div>
  <label>商品名<input id="productLabel" maxlength="200" required placeholder="例：隣の席の世界征服 第1巻"></label>
  <label>管理メモ<textarea id="note" rows="2" maxlength="2000" placeholder="販売予定・確認事項（任意）"></textarea></label>
@@ -117,5 +148,5 @@
  </section>
  <section class="card" id="trashList" hidden><div class="sectionhead"><h2>ごみ箱</h2></div><p>一覧から外した下書きです。復元すると同じIDのまま戻ります。元の公開作品は変更されません。</p><div id="trashRows"></div></section>
  </div>
- <footer>AH-03-UI-02 · 出版台帳・商品登録 / 既存販売機能とは独立</footer>
+ <footer>AH-03-UI-03 · 出版台帳・商品登録 / 既存販売機能とは独立</footer>
 </main></body></html>
