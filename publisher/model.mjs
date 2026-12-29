@@ -2,7 +2,7 @@
 import {emptyRegistry,validateRegistry,addRecord,assertCompatibleEvolution,resolveProduct} from './shared/ahako-publication-registry.mjs';
 import {bibliographyFromInput} from './shared/ahako-bibliography.mjs';
 import {normalizeTag} from './shared/ahako-language.mjs';
-import {upgrade,isTrashed,validateMeta} from './draft-meta.mjs?v=0304';
+import {upgrade,isTrashed,validateMeta} from './draft-meta.mjs?v=0305';
 import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs';
 const clone=structuredClone;
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
