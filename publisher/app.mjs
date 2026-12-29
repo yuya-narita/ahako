@@ -1,10 +1,10 @@
-import {saleInput,saleText,trialSpec,unitLabel,formatUnit,purchaseReadiness,isCopyMode,fixedCopyPrice,offerPriceText} from './sales.mjs?v=0307';
-import {typeLabel,editionContents,productAssortment,workAssortment,createMissingSingles,bundleSources,appendVolumeEntries} from './assortment.mjs?v=0307';
-import {empty,createProduct,updateProduct,importData,products,editions,newSample} from './model.mjs?v=0307';
-import {catalog,saveEntity,addEpisodeRange,attachSeries,detachSeries} from './catalog.mjs?v=0307';
-import {openStore} from './storage.mjs?v=0307';
+import {saleInput,saleText,trialSpec,unitLabel,formatUnit,purchaseReadiness,isCopyMode,fixedCopyPrice,offerPriceText} from './sales.mjs?v=0308';
+import {typeLabel,editionContents,productAssortment,workAssortment,createMissingSingles,bundleSources,appendVolumeEntries} from './assortment.mjs?v=0308';
+import {empty,createProduct,updateProduct,importData,products,editions,newSample} from './model.mjs?v=0308';
+import {catalog,saveEntity,addEpisodeRange,attachSeries,detachSeries} from './catalog.mjs?v=0308';
+import {openStore} from './storage.mjs?v=0308';
 import {priceInput,priceText} from './pricing.mjs';
-import {upgrade,trashItem,isTrashed,planFor,contentChoices,makeCover,savePlan,standardEdition,tableFor,blockedIds} from './draft-meta.mjs?v=0307';
+import {upgrade,trashItem,isTrashed,planFor,contentChoices,makeCover,savePlan,standardEdition,tableFor,blockedIds} from './draft-meta.mjs?v=0308';
 const $=id=>document.getElementById(id),admin=new URLSearchParams(location.search).get('view')==='admin';
 let store,record={revision:0,state:empty()},selected=null,busy=false,section='products',kind='work',catalogId=null,bulkWorkId=null,screen='productList',planVolume=null,planEntries=[],coverChange=undefined,coverToken=0,assortWork=null,chosenSingles=new Set(),storedTrialUnit=null,priceReference=false,lastSaleMode="unset",previousEditablePrice=null;
 const val=id=>$(id).value;

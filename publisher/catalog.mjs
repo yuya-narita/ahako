@@ -1,9 +1,9 @@
 // AH-03-02 — local draft bibliography management. Registry schema and storage unchanged.
-import {validate} from './model.mjs?v=0307';
+import {validate} from './model.mjs?v=0308';
 import {addRecord,assertCompatibleEvolution} from './shared/ahako-publication-registry.mjs';
 import {bibliographyFromInput} from './shared/ahako-bibliography.mjs';
 import {normalizeTag} from './shared/ahako-language.mjs';
-import {isTrashed,blockedIds} from './draft-meta.mjs?v=0307';
+import {isTrashed,blockedIds} from './draft-meta.mjs?v=0308';
 const tables={series:'series',work:'works',episode:'episodes',volume:'volumes'};
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const clone=structuredClone;

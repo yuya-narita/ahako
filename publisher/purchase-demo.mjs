@@ -1,5 +1,5 @@
-import {createDemoCheckout} from './purchase-sandbox.mjs?v=0307';
-import {unitLabel,isCopyMode} from './sales.mjs?v=0307';
+import {createDemoCheckout} from './purchase-sandbox.mjs?v=0308';
+import {unitLabel,isCopyMode} from './sales.mjs?v=0308';
 const $=id=>document.getElementById(id);let api=createDemoCheckout(),pending=null;const reader='demo-reader';
 const current=()=>$('demoProduct').value;
 for(const offer of api.list()){const opt=document.createElement('option');opt.value=offer.productId;opt.textContent=offer.label;$('demoProduct').append(opt)}
