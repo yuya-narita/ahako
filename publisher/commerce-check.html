@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self';connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'"><title>あ箱 | 決済・権限の回帰テスト</title><link rel="stylesheet" href="style.css?v=0312a"><script type="module" src="commerce-check.mjs?v=0313"></script></head>
+<body><header><div class="wrap head"><a class="brand" href="./">あ箱 <span>Publisher</span></a><a class="demo-link" href="./">Publisherへ戻る</a></div></header><main class="wrap">
+<div class="intro"><div><h1>決済・権限の回帰テスト</h1><p>AH-03-13</p></div></div>
+<div class="notice">すべて架空の商品・読者・決済です。実際の購入、返金、公開作品、保存済みの本棚・台帳には一切触れません。</div>
+<section class="card"><div class="sectionhead"><h2>自動テスト</h2><button class="primary" id="run" type="button">全項目を確認する</button></div><p id="summary" role="status" aria-live="polite">まだ実行していません。</p><progress id="progress" max="14" value="0" aria-label="テスト進捗"></progress><div id="results"></div></section>
+<section class="card"><h2>実際の画面の確認</h2><p>前工程の本棚確認に続き、必要に応じて既存の見本を確認できます。</p><p><a href="shelf-demo.html?v=0312a">所有本棚・読書再開の見本</a></p><p><a href="purchase-demo.html?v=0313">通常購入・試し読み・MY COPYの見本</a></p><p><a href="entitlement-demo.html?v=0313">重複購入・返金の見本</a></p><p><a href="issue-demo.html?v=0313">限定版の見本</a></p><p>本番Stripe、Workerの配備版、実際の読者認証と永続データベースはこのテストの対象外です。</p></section>
+<details><summary>テスト結果をコピーする</summary><label>実行結果<textarea id="report" rows="12" readonly placeholder="テスト実行後、ここに記録されます。"></textarea></label><button id="select" type="button">結果を選択してコピー</button><p id="copyStatus" role="status"></p></details>
+</main></body></html>
