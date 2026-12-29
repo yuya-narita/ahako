@@ -12,3 +12,8 @@
 .composition{border:1px solid var(--line);border-radius:9px;padding:12px;margin:12px 0;background:#f9fbf8}.composition h3{font-size:15px;margin:0 0 5px}.composition ol{padding-left:24px;max-height:230px;overflow:auto;line-height:1.75;overflow-wrap:anywhere}.composition details{margin-top:8px}.assort-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:8px}.assort-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.assort-row small{display:block;color:var(--muted)}.assort-row label{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}.assort-row input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--green)}.assort-rows{max-height:580px;overflow:auto}.assort-row button{font-size:13px;padding:7px;min-height:38px}#assortCreate{margin-top:10px}#assortCount{align-self:center}@media(max-width:450px){.assort-row{flex-wrap:wrap}.assort-row>div{flex-basis:100%}.assort-rows{max-height:520px}}
 /* AH-03-06 */
 #salePanel label{margin-top:10px}#readerEstimate{margin:8px 0}#readerEstimateText{margin:5px 0;color:var(--ink)}.demo-link{font-size:13px;color:var(--green);display:inline-block;margin-top:12px}.demo-body{max-width:700px;margin:24px auto;padding:0 14px}.demo-body .card{margin:14px 0}.demo-page{padding:16px;margin:8px 0;background:#f7f8f4;border:1px solid var(--line);border-radius:8px}.demo-page strong{display:block;margin-bottom:8px}
+
+/* AH-03-09: overlap demo only */
+.entitlement-row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.75rem 0;border-bottom:1px solid #dce4dc}
+.entitlement-row strong{flex:1 1 100%;font-size:.9rem}
+.entitlement-row button{max-width:100%;white-space:normal;text-align:left;line-height:1.5}
