@@ -1,8 +1,8 @@
 // AH-03-05: derived assortment of existing IDs. No storage format change or sale.
 // Publication is not authorized by presence of any draft row.
-import {validate,products,createProduct} from './model.mjs?v=0306';
-import {isTrashed,blockedIds,planFor,contentChoices,standardEdition} from './draft-meta.mjs?v=0306';
-import {catalog} from './catalog.mjs?v=0306';
+import {validate,products,createProduct} from './model.mjs?v=0307';
+import {isTrashed,blockedIds,planFor,contentChoices,standardEdition} from './draft-meta.mjs?v=0307';
+import {catalog} from './catalog.mjs?v=0307';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 export const typeLabel={work:'作品単体',episode:'単話',volume:'単行本',anthology:'合本',magazine:'雑誌'};
 export function editionContents(state,editionId){

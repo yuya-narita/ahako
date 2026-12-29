@@ -3,7 +3,7 @@ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
 export const tableFor={series:'series',work:'works',episode:'episodes',volume:'volumes',product:'products'};
 export const isTrashed=(s,id)=>(s.trash||[]).includes(id);
-export const upgrade=s=>s.version===1?{...structuredClone(s),version:4,trash:[],plans:[],covers:[],prices:[],sales:[]}:s.version===2?{...structuredClone(s),version:4,prices:[],sales:[]}:s.version===3?{...structuredClone(s),version:4,sales:[]}:s;
+export const upgrade=s=>s.version===1?{...structuredClone(s),version:5,trash:[],plans:[],covers:[],prices:[],sales:[]}:s.version===2?{...structuredClone(s),version:5,prices:[],sales:[]}:s.version===3?{...structuredClone(s),version:5,sales:[]}:s.version===4?{...structuredClone(s),version:5}:s;
 export const findRow=(r,type,id)=>r[tableFor[type]]?.find(x=>x.id===id);
 export function blockedIds(s){
  const r=s.registry,blocked=new Set();

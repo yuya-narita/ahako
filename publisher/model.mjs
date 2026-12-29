@@ -2,19 +2,19 @@
 import {emptyRegistry,validateRegistry,addRecord,assertCompatibleEvolution,resolveProduct} from './shared/ahako-publication-registry.mjs';
 import {bibliographyFromInput} from './shared/ahako-bibliography.mjs';
 import {normalizeTag} from './shared/ahako-language.mjs';
-import {upgrade,isTrashed,validateMeta} from './draft-meta.mjs?v=0306';
-import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs?v=0306';
-import {saleFor,validateSales,writeDraftSale} from './sales.mjs?v=0306';
+import {upgrade,isTrashed,validateMeta} from './draft-meta.mjs?v=0307';
+import {priceFor,validatePrices,writeDraftPrice} from './pricing.mjs?v=0307';
+import {saleFor,validateSales,writeDraftSale} from './sales.mjs?v=0307';
 const clone=structuredClone;
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 function label(v,max=200,required=true){check(typeof v==='string','文字列を入力してください');v=v.trim();check((!required||v.length)&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v),'入力が空か長すぎます（最大 '+max+' 文字）');return v}
-export const empty=()=>({format:'ahako-product-drafts',version:4,registry:emptyRegistry(),drafts:[],trash:[],plans:[],covers:[],prices:[],sales:[]});
+export const empty=()=>({format:'ahako-product-drafts',version:5,registry:emptyRegistry(),drafts:[],trash:[],plans:[],covers:[],prices:[],sales:[]});
 export function validate(s){
- check((s?.version===1&&exact(s,['format','version','registry','drafts'])||s?.version===2&&exact(s,['format','version','registry','drafts','trash','plans','covers'])||s?.version===3&&exact(s,['format','version','registry','drafts','trash','plans','covers','prices'])||s?.version===4&&exact(s,['format','version','registry','drafts','trash','plans','covers','prices','sales']))&&s.format==='ahako-product-drafts'&&Array.isArray(s.drafts),'商品下書き台帳ではありません');
+ check((s?.version===1&&exact(s,['format','version','registry','drafts'])||s?.version===2&&exact(s,['format','version','registry','drafts','trash','plans','covers'])||s?.version===3&&exact(s,['format','version','registry','drafts','trash','plans','covers','prices'])||[4,5].includes(s?.version)&&exact(s,['format','version','registry','drafts','trash','plans','covers','prices','sales']))&&s.format==='ahako-product-drafts'&&Array.isArray(s.drafts),'商品下書き台帳ではありません');
  validateRegistry(s.registry);const seen=new Set();
  for(const d of s.drafts){check(exact(d,['productId','state','note'])&&['draft','archived'].includes(d.state)&&typeof d.note==='string'&&d.note.length<=2000&&!seen.has(d.productId)&&s.registry.products.some(p=>p.id===d.productId),'下書き情報が不正です');seen.add(d.productId)}
- if(s.version>=2)validateMeta(s);if(s.version>=3)validatePrices(s);if(s.version===4)validateSales(s);return s;
+ if(s.version>=2)validateMeta(s);if(s.version>=3)validatePrices(s);if(s.version>=4)validateSales(s);return s;
 }
 function add(s,type,data){const r=addRecord(s.registry,type,data);s.registry=r.registry;return r.id}
 function targetLabel(r,e){
@@ -67,7 +67,7 @@ export function importData(before,data){
  for(const [table,key] of [['plans','editionId'],['covers','digest']])for(const x of incoming[table]){const old=s[table].find(y=>y[key]===x[key]);if(old)check(canonical(old)===canonical(x),'同じ収録案・表紙IDの内容が異なります');else s[table].push(clone(x))}
  if(data?.format==='ahako-product-drafts'&&data.version>=3){const known=new Set(before.registry.products.map(p=>p.id));for(const p of incoming.registry.products)if(known.has(p.id))check(canonical(priceFor(before,p.id))===canonical(priceFor(incoming,p.id)),'同じ商品IDの予定価格が異なります。取込を中止しました');}
  for(const x of incoming.prices||[]){const old=s.prices.find(y=>y.productId===x.productId);if(old)check(canonical(old)===canonical(x),'同じ商品IDの予定価格が異なります');else s.prices.push(clone(x))}
- if(data?.format==='ahako-product-drafts'&&data.version===4){const known=new Set(before.registry.products.map(p=>p.id));for(const p of incoming.registry.products)if(known.has(p.id))check(canonical(saleFor(before,p.id))===canonical(saleFor(incoming,p.id)),'同じ商品IDの販売設定が異なります。取込を中止しました');}
+ if(data?.format==='ahako-product-drafts'&&data.version>=4){const known=new Set(before.registry.products.map(p=>p.id));for(const p of incoming.registry.products)if(known.has(p.id))check(canonical(saleFor(before,p.id))===canonical(saleFor(incoming,p.id)),'同じ商品IDの販売設定が異なります。取込を中止しました');}
  for(const x of incoming.sales||[]){const old=s.sales.find(y=>y.productId===x.productId);if(old)check(canonical(old)===canonical(x),'同じ商品IDの販売設定が異なります');else s.sales.push(clone(x))}
  assertCompatibleEvolution(before.registry,s.registry);return validate(s);
 }

@@ -24,9 +24,9 @@ export function validatePrices(s){
  for(const p of s.prices){check(exact(p,['productId','currency','amount'])&&ids.has(p.productId)&&drafts.has(p.productId)&&!seen.has(p.productId)&&p.currency==='JPY'&&amountValid(p.amount),'価格台帳の値または商品IDが不正です');seen.add(p.productId)}
  return s
 }
-// Receives a private working copy of a validated local envelope v4.
+// Receives a private working copy of a validated local envelope v5.
 export function writeDraftPrice(s,productId,price){
- check(s.version===4&&s.registry.products.some(p=>p.id===productId)&&s.drafts.some(d=>d.productId===productId)&&!s.trash.includes(productId),'参照商品・削除済み商品の予定価格は変更できません');
+ check(s.version===5&&s.registry.products.some(p=>p.id===productId)&&s.drafts.some(d=>d.productId===productId)&&!s.trash.includes(productId),'参照商品・削除済み商品の予定価格は変更できません');
  check(price===null||exact(price,['currency','amount'])&&price.currency==='JPY'&&amountValid(price.amount),message);
  s.prices=s.prices.filter(p=>p.productId!==productId);
  if(price)s.prices.push({productId,currency:price.currency,amount:price.amount});
