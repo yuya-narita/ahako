@@ -26,7 +26,7 @@ export function validatePrices(s){
 }
 // Receives a private working copy of a validated local envelope v5.
 export function writeDraftPrice(s,productId,price){
- check(s.version===5&&s.registry.products.some(p=>p.id===productId)&&s.drafts.some(d=>d.productId===productId)&&!s.trash.includes(productId),'参照商品・削除済み商品の予定価格は変更できません');
+ check([5,6].includes(s.version)&&s.registry.products.some(p=>p.id===productId)&&s.drafts.some(d=>d.productId===productId)&&!s.trash.includes(productId),'参照商品・削除済み商品の予定価格は変更できません');
  check(price===null||exact(price,['currency','amount'])&&price.currency==='JPY'&&amountValid(price.amount),message);
  s.prices=s.prices.filter(p=>p.productId!==productId);
  if(price)s.prices.push({productId,currency:price.currency,amount:price.amount});

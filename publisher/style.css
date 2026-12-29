@@ -17,3 +17,8 @@
 .entitlement-row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.75rem 0;border-bottom:1px solid #dce4dc}
 .entitlement-row strong{flex:1 1 100%;font-size:.9rem}
 .entitlement-row button{max-width:100%;white-space:normal;text-align:left;line-height:1.5}
+
+.issue-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:1rem 0 .5rem}
+.issue-stats>div{background:#edf3ee;border-radius:8px;padding:.65rem .4rem;text-align:center}
+.issue-stats small,.issue-stats strong{display:block}.issue-stats strong{font-size:1.5rem;color:#285643}
+#progress{width:100%;accent-color:#285643;height:12px}

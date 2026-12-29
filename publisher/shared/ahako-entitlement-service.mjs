@@ -13,10 +13,14 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
  registry=copy(registry);ledger=copy(ledger);offers=copy(offers);
  validateRegistry(registry);await validateLedger(registry,ledger);
  require(typeof lookupPaidOrder==='function'&&typeof lookupRefund==='function'&&typeof getBlob==='function','MISSING_TRUSTED_ADAPTER');
- const byOffer=new Map(),grants=new Map(),refunds=new Set();
+ const byOffer=new Map(),grants=new Map(),refunds=new Set(),caps=new Map(),reservations=new Map(),serials=new Map();
  for(const o of offers){
   require(str(o.id)&&!byOffer.has(o.id)&&modes.has(o.mode)&&money(o.amount)&&
     (!['my_copy','my_copy_reader'].includes(o.mode)||o.amount===100)&&o.currency==='JPY','INVALID_OFFER');
+  const cap=o.issueLimit??null;
+  require(cap===null||Number.isSafeInteger(cap)&&cap>=1&&cap<=100000,'INVALID_ISSUE_LIMIT');
+  require(!caps.has(o.productId)||caps.get(o.productId)===cap,'CONFLICTING_ISSUE_LIMIT');
+  caps.set(o.productId,cap);
   const plan=await readPlan(registry,ledger,o.productId);
   require(o.editionId===plan.editionId&&o.digest===plan.digest,'OFFER_SNAPSHOT_MISMATCH');
   byOffer.set(o.id,{...o,plan,target:resolveProduct(registry,o.productId).target});
@@ -71,9 +75,44 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
   // creating a trusted server-side order, under the future storage transaction.
   return {...result,confirmationKey:JSON.stringify([readerId,result])};
  }
+ // AH-03-10: in-memory candidate for serializable server transactions.
+ function inventory(productId){
+  require(caps.has(productId),'UNKNOWN_PRODUCT');
+  const limit=caps.get(productId);
+  if(limit===null)return {limit:null,issued:null,reserved:null,remaining:null};
+  const rows=[...reservations.values()].filter(r=>r.productId===productId);
+  const issued=rows.filter(r=>r.status==='issued').length;
+  const reserved=rows.filter(r=>r.status==='pending').length;
+  return {limit,issued,reserved,remaining:limit-issued-reserved,
+   refunded:[...reservations.entries()].filter(([id,r])=>r.productId===productId&&r.status==='issued'&&refunds.has(id)).length};
+ }
+ function serialFor(readerId,productId){
+  const found=[...reservations.entries()].find(([id,r])=>r.readerId===readerId&&r.productId===productId&&r.status==='issued'&&!refunds.has(id));
+  return found?{number:serials.get(found[0]),limit:caps.get(productId)}:null;
+ }
+ function reserveCheckout(readerId,offerId,orderId,confirmationKey=null){
+  require(str(orderId)&&str(readerId)&&byOffer.has(offerId),'INVALID_RESERVATION');
+  const o=byOffer.get(offerId);require(caps.get(o.productId)!==null,'UNLIMITED_PRODUCT');
+  const prior=reservations.get(orderId);
+  if(prior){require(prior.readerId===readerId&&prior.offerId===offerId,'RESERVATION_CONFLICT');return {allowed:prior.status==='pending',reason:prior.status==='pending'?'ALREADY_RESERVED':'ORDER_CLOSED'};}
+  require(!grants.has(orderId)&&!refunds.has(orderId),'ORDER_CLOSED');
+  const check=preparePurchase(readerId,offerId,confirmationKey);
+  if(!check.allowed)return check;
+  if([...reservations.values()].some(r=>r.productId===o.productId&&r.readerId===readerId&&r.status==='pending'))return {allowed:false,reason:'RESERVATION_EXISTS'};
+  reservations.set(orderId,{readerId,offerId,productId:o.productId,status:'pending'});
+  return {allowed:true,reason:'RESERVED',inventory:inventory(o.productId)};
+ }
+ async function cancelReservation(orderId){
+  const p=copy(await lookupPaidOrder(orderId)),r=reservations.get(orderId);
+  require(r&&p?.orderId===orderId&&p.status==='canceled'&&p.readerId===r.readerId&&p.offerId===r.offerId&&p.productId===r.productId,'CANCELLATION_NOT_VERIFIED');
+  if(r.status==='canceled')return {status:'canceled'};
+  require(r.status==='pending'&&!grants.has(orderId),'ORDER_ALREADY_ISSUED');
+  r.status='canceled';return {status:'canceled'};
+ }
  function preparePurchase(readerId,offerId,confirmationKey=null){
   const report=purchaseCheck(readerId,offerId);
   if(report.owned)return {allowed:false,reason:'ALREADY_OWNED',report};
+  if(inventory(report.productId).remaining===0)return {allowed:false,reason:'SOLD_OUT_OR_RESERVED',report};
   if(report.overlap&&confirmationKey!==report.confirmationKey)return {allowed:false,reason:'OVERLAP_CONFIRMATION_REQUIRED',report};
   if(confirmationKey!==null&&confirmationKey!==report.confirmationKey)return {allowed:false,reason:'CHECKOUT_CHANGED',report};
   return {allowed:true,amount:report.amount,currency:report.currency,report};
@@ -92,6 +131,14 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
    return {status:refunds.has(orderId)?'refunded':'already_granted'};
   }
   require(!refunds.has(orderId),'ORDER_REFUNDED');
+  if(caps.get(o.productId)!==null){
+   const r=reservations.get(orderId);
+   require(r&&r.status==='pending'&&r.readerId===p.readerId&&r.offerId===o.id&&r.productId===p.productId,'RESERVATION_REQUIRED');
+   require(!owns(p.readerId,p.productId),'ALREADY_OWNED_RECONCILE_PAYMENT');
+   const number=inventory(o.productId).issued+1;
+   require(number<=caps.get(o.productId),'ISSUE_LIMIT_REACHED');
+   r.status='issued';serials.set(orderId,number);
+  }
   grants.set(orderId,g);return {status:'granted'};
  }
  async function recordVerifiedRefund(orderId){
@@ -99,7 +146,7 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
   const p=await lookupRefund(orderId);
   require(p?.orderId===orderId&&p.status==='fully_refunded','REFUND_NOT_VERIFIED');
   // Tombstone even if webhook arrives before capture event.
-  refunds.add(orderId);return {status:'refunded'};
+  refunds.add(orderId);const r=reservations.get(orderId);if(r?.status==='pending')r.status='canceled';return {status:'refunded'};
  }
  async function readFile(readerId,productId,revisionId,path){
   const r=resolve(readerId,productId,revisionId);
@@ -114,5 +161,5 @@ export async function createEntitlementService({registry,ledger,offers,lookupPai
   if(!resolve(readerId,productId,revisionId))return deny();
   return {allowed:true,bytes:snapshot};
  }
- return Object.freeze({grantPaidOrder,recordVerifiedRefund,authorize,owns,readFile,purchaseCheck,preparePurchase});
+ return Object.freeze({grantPaidOrder,recordVerifiedRefund,authorize,owns,readFile,purchaseCheck,preparePurchase,inventory,serialFor,reserveCheckout,cancelReservation});
 }

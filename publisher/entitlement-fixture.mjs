@@ -1,9 +1,9 @@
 // All data generated here is fictional; no local drafts or actual reader records.
-import {empty,createProduct} from './model.mjs?v=0309';
-import {saveEntity,addEpisodeRange} from './catalog.mjs?v=0309';
+import {empty,createProduct} from './model.mjs?v=0310';
+import {saveEntity,addEpisodeRange} from './catalog.mjs?v=0310';
 import {emptyLedger,registerRevision,setDraft,freezeEdition,readPlan} from './shared/ahako-collection-ledger.mjs';
 import {createEntitlementService} from './shared/ahako-entitlement-service.mjs';
-export async function fixture(){
+export async function fixture({limited=false}={}){
  let s=createProduct(empty(),{mode:'new',title:'星を届ける郵便屋（見本）',author:'',language:'ja',contentType:'novel',productLabel:'作品見本'}).state;
  const work=s.registry.works[0].id;
  let x=addEpisodeRange(s,work,1,4);s=x.state;const episodes=x.ids;
@@ -27,7 +27,7 @@ export async function fixture(){
    ledger=await freezeEdition(s.registry,ledger,spec.editionId);
   }
   const plan=await readPlan(s.registry,ledger,spec.productId);
-  offers.push({...spec,id:'offer-'+offers.length,digest:plan.digest,currency:'JPY'});
+  offers.push({...spec,id:'offer-'+offers.length,digest:plan.digest,currency:'JPY',...(limited?{issueLimit:({1:2,2:3,3:1})[offers.length]??null}:{})});
  }
  const orders=new Map(),refunds=new Map();
  const service=await createEntitlementService({registry:s.registry,ledger,offers,lookupPaidOrder:async id=>orders.get(id),lookupRefund:async id=>refunds.get(id),getBlob:async digest=>blobs.get(digest)});

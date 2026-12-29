@@ -1,5 +1,5 @@
 // AH-03-07: local purchase and MY COPY policy only. Never use browser drafts as commerce authority.
-import {priceFor,priceLimits} from './pricing.mjs?v=0309';
+import {priceFor,priceLimits} from './pricing.mjs?v=0310';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
 export const unitLabel=Object.freeze({entry:'収録話・作品',page:'ページ',scene:'Scene',block:'本文ブロック',second:'秒'});
@@ -42,7 +42,7 @@ export function validateSales(s){
  return s;
 }
 export function writeDraftSale(s,id,p){
- const product=s.registry.products.find(p=>p.id===id);check(s.version===5&&product&&s.drafts.some(d=>d.productId===id)&&!s.trash.includes(id),'参照商品・削除済み商品は販売設定を変更できません');
+ const product=s.registry.products.find(p=>p.id===id);check([5,6].includes(s.version)&&product&&s.drafts.some(d=>d.productId===id)&&!s.trash.includes(id),'参照商品・削除済み商品は販売設定を変更できません');
  check(p===null||validPolicy(p),'販売設定を確認してください');
  if(p&&fixedCopyPrice(p.mode))check(priceFor(s,id)?.amount===100,'MY COPY固定額・読者価格の下限は100円です');
  if(p?.trial.kind==='prefix'){
